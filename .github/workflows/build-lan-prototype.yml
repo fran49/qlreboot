@@ -20,4 +20,3 @@ jobs:
           name: QuantumLeagueLocal-LAN-prototype
           path: release/QuantumLeagueLocal-lan-prototype.zip
           if-no-files-found: error
-
