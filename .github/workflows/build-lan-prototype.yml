@@ -11,11 +11,15 @@ jobs:
 
       - name: Build launcher and native server DLL
         shell: powershell
-        run: .\build.ps1 -Version lan-prototype
+        run: |
+          $script = Get-ChildItem -Path . -Filter build.ps1 -Recurse -File | Select-Object -First 1
+          if (-not $script) { throw 'build.ps1 was not found in the repository.' }
+          Push-Location $script.DirectoryName
+          try { .\build.ps1 -Version lan-prototype } finally { Pop-Location }
 
       - name: Upload the built game package
         uses: actions/upload-artifact@v4
         with:
           name: QuantumLeagueLocal-LAN-prototype
-          path: release/QuantumLeagueLocal-lan-prototype.zip
+          path: '**/release/QuantumLeagueLocal-lan-prototype.zip'
           if-no-files-found: error
