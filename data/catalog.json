@@ -1,0 +1,949 @@
+{
+ "characters": [
+  {
+   "sku": "timewatch.items.char.axel",
+   "styles": [
+    "timewatch.items.style.axel.default.default",
+    "timewatch.items.style.axel.default.leaguebronze",
+    "timewatch.items.style.axel.default.leaguediamond",
+    "timewatch.items.style.axel.default.leaguegold",
+    "timewatch.items.style.axel.default.leagueplatinum",
+    "timewatch.items.style.axel.default.leaguesilver",
+    "timewatch.items.style.axel.default.style1",
+    "timewatch.items.style.axel.default.style10",
+    "timewatch.items.style.axel.default.style11",
+    "timewatch.items.style.axel.default.style12",
+    "timewatch.items.style.axel.default.style2",
+    "timewatch.items.style.axel.default.style3",
+    "timewatch.items.style.axel.default.style4",
+    "timewatch.items.style.axel.default.style5",
+    "timewatch.items.style.axel.default.style6",
+    "timewatch.items.style.axel.default.style7",
+    "timewatch.items.style.axel.default.style8",
+    "timewatch.items.style.axel.default.style9",
+    "timewatch.items.style.axel.training.default",
+    "timewatch.items.style.axel.training.style1",
+    "timewatch.items.style.axel.training.style2",
+    "timewatch.items.style.axel.training.style3",
+    "timewatch.items.style.axel.training.style4",
+    "timewatch.items.style.axel.training.style5",
+    "timewatch.items.style.axel.training.style6",
+    "timewatch.items.style.axel.training.style7",
+    "timewatch.items.style.axel.training.style8",
+    "timewatch.items.style.axel.training.style9",
+    "timewatch.items.style.axel.urban.default",
+    "timewatch.items.style.axel.urban.style1",
+    "timewatch.items.style.axel.urban.style2",
+    "timewatch.items.style.axel.urban.style3",
+    "timewatch.items.style.axel.urban.style4",
+    "timewatch.items.style.axel.urban.style5"
+   ]
+  },
+  {
+   "sku": "timewatch.items.char.bjarne",
+   "styles": [
+    "timewatch.items.style.bjarne.default.carnaval",
+    "timewatch.items.style.bjarne.default.christmas",
+    "timewatch.items.style.bjarne.default.default",
+    "timewatch.items.style.bjarne.default.easter",
+    "timewatch.items.style.bjarne.default.halloween",
+    "timewatch.items.style.bjarne.default.igl",
+    "timewatch.items.style.bjarne.default.iglfall",
+    "timewatch.items.style.bjarne.default.leaguebronze",
+    "timewatch.items.style.bjarne.default.leaguediamond",
+    "timewatch.items.style.bjarne.default.leaguegold",
+    "timewatch.items.style.bjarne.default.leagueplatinum",
+    "timewatch.items.style.bjarne.default.leaguesilver",
+    "timewatch.items.style.bjarne.default.neon",
+    "timewatch.items.style.bjarne.default.robotic",
+    "timewatch.items.style.bjarne.default.style1",
+    "timewatch.items.style.bjarne.default.style10",
+    "timewatch.items.style.bjarne.default.style11",
+    "timewatch.items.style.bjarne.default.style12",
+    "timewatch.items.style.bjarne.default.style13",
+    "timewatch.items.style.bjarne.default.style2",
+    "timewatch.items.style.bjarne.default.style3",
+    "timewatch.items.style.bjarne.default.style4",
+    "timewatch.items.style.bjarne.default.style6",
+    "timewatch.items.style.bjarne.default.style7",
+    "timewatch.items.style.bjarne.default.style8",
+    "timewatch.items.style.bjarne.default.style9",
+    "timewatch.items.style.bjarne.training.default",
+    "timewatch.items.style.bjarne.training.style1",
+    "timewatch.items.style.bjarne.training.style10",
+    "timewatch.items.style.bjarne.training.style11",
+    "timewatch.items.style.bjarne.training.style12",
+    "timewatch.items.style.bjarne.training.style13",
+    "timewatch.items.style.bjarne.training.style14",
+    "timewatch.items.style.bjarne.training.style15",
+    "timewatch.items.style.bjarne.training.style16",
+    "timewatch.items.style.bjarne.training.style2",
+    "timewatch.items.style.bjarne.training.style3",
+    "timewatch.items.style.bjarne.training.style4",
+    "timewatch.items.style.bjarne.training.style5",
+    "timewatch.items.style.bjarne.training.style6",
+    "timewatch.items.style.bjarne.training.style7",
+    "timewatch.items.style.bjarne.training.style8",
+    "timewatch.items.style.bjarne.training.style9",
+    "timewatch.items.style.bjarne.urban.default",
+    "timewatch.items.style.bjarne.urban.style1",
+    "timewatch.items.style.bjarne.urban.style2",
+    "timewatch.items.style.bjarne.urban.style3",
+    "timewatch.items.style.bjarne.urban.style4",
+    "timewatch.items.style.bjarne.urban.style5",
+    "timewatch.items.style.bjarne.urban.style6",
+    "timewatch.items.style.bjarne.urban.style7",
+    "timewatch.items.style.bjarne.urban.style8",
+    "timewatch.items.style.bjarne.urban.style9"
+   ]
+  },
+  {
+   "sku": "timewatch.items.char.hel",
+   "styles": [
+    "timewatch.items.style.hel.default.default",
+    "timewatch.items.style.hel.default.famicon",
+    "timewatch.items.style.hel.default.retro",
+    "timewatch.items.style.hel.default.rust",
+    "timewatch.items.style.hel.default.rusty",
+    "timewatch.items.style.hel.default.style1",
+    "timewatch.items.style.hel.default.style10",
+    "timewatch.items.style.hel.default.style11",
+    "timewatch.items.style.hel.default.style12",
+    "timewatch.items.style.hel.default.style13",
+    "timewatch.items.style.hel.default.style14",
+    "timewatch.items.style.hel.default.style15",
+    "timewatch.items.style.hel.default.style16",
+    "timewatch.items.style.hel.default.style17",
+    "timewatch.items.style.hel.default.style18",
+    "timewatch.items.style.hel.default.style19",
+    "timewatch.items.style.hel.default.style2",
+    "timewatch.items.style.hel.default.style3",
+    "timewatch.items.style.hel.default.style4",
+    "timewatch.items.style.hel.default.style5",
+    "timewatch.items.style.hel.default.style6",
+    "timewatch.items.style.hel.default.style7",
+    "timewatch.items.style.hel.default.style8",
+    "timewatch.items.style.hel.default.style9",
+    "timewatch.items.style.hel.default.switch",
+    "timewatch.items.style.hel.default.wood",
+    "timewatch.items.style.hel.training.default",
+    "timewatch.items.style.hel.training.style1",
+    "timewatch.items.style.hel.training.style10",
+    "timewatch.items.style.hel.training.style11",
+    "timewatch.items.style.hel.training.style12",
+    "timewatch.items.style.hel.training.style13",
+    "timewatch.items.style.hel.training.style14",
+    "timewatch.items.style.hel.training.style15",
+    "timewatch.items.style.hel.training.style16",
+    "timewatch.items.style.hel.training.style2",
+    "timewatch.items.style.hel.training.style3",
+    "timewatch.items.style.hel.training.style4",
+    "timewatch.items.style.hel.training.style5",
+    "timewatch.items.style.hel.training.style6",
+    "timewatch.items.style.hel.training.style7",
+    "timewatch.items.style.hel.training.style8",
+    "timewatch.items.style.hel.training.style9",
+    "timewatch.items.style.hel.urban.default",
+    "timewatch.items.style.hel.urban.style1",
+    "timewatch.items.style.hel.urban.style10",
+    "timewatch.items.style.hel.urban.style11",
+    "timewatch.items.style.hel.urban.style12",
+    "timewatch.items.style.hel.urban.style13",
+    "timewatch.items.style.hel.urban.style14",
+    "timewatch.items.style.hel.urban.style15",
+    "timewatch.items.style.hel.urban.style16",
+    "timewatch.items.style.hel.urban.style2",
+    "timewatch.items.style.hel.urban.style3",
+    "timewatch.items.style.hel.urban.style4",
+    "timewatch.items.style.hel.urban.style5",
+    "timewatch.items.style.hel.urban.style6",
+    "timewatch.items.style.hel.urban.style7",
+    "timewatch.items.style.hel.urban.style8",
+    "timewatch.items.style.hel.urban.style9"
+   ]
+  },
+  {
+   "sku": "timewatch.items.char.jackie",
+   "styles": [
+    "timewatch.items.style.jackie.default.carnaval",
+    "timewatch.items.style.jackie.default.christmas",
+    "timewatch.items.style.jackie.default.default",
+    "timewatch.items.style.jackie.default.easter",
+    "timewatch.items.style.jackie.default.halloween",
+    "timewatch.items.style.jackie.default.igl",
+    "timewatch.items.style.jackie.default.iglfall",
+    "timewatch.items.style.jackie.default.leaguebronze",
+    "timewatch.items.style.jackie.default.leaguediamond",
+    "timewatch.items.style.jackie.default.leaguegold",
+    "timewatch.items.style.jackie.default.leagueplatinum",
+    "timewatch.items.style.jackie.default.leaguesilver",
+    "timewatch.items.style.jackie.default.neon",
+    "timewatch.items.style.jackie.default.robotic",
+    "timewatch.items.style.jackie.default.style1",
+    "timewatch.items.style.jackie.default.style10",
+    "timewatch.items.style.jackie.default.style11",
+    "timewatch.items.style.jackie.default.style12",
+    "timewatch.items.style.jackie.default.style2",
+    "timewatch.items.style.jackie.default.style3",
+    "timewatch.items.style.jackie.default.style4",
+    "timewatch.items.style.jackie.default.style5",
+    "timewatch.items.style.jackie.default.style6",
+    "timewatch.items.style.jackie.default.style7",
+    "timewatch.items.style.jackie.default.style8",
+    "timewatch.items.style.jackie.default.style9",
+    "timewatch.items.style.jackie.training.default",
+    "timewatch.items.style.jackie.training.style1",
+    "timewatch.items.style.jackie.training.style10",
+    "timewatch.items.style.jackie.training.style11",
+    "timewatch.items.style.jackie.training.style12",
+    "timewatch.items.style.jackie.training.style13",
+    "timewatch.items.style.jackie.training.style14",
+    "timewatch.items.style.jackie.training.style15",
+    "timewatch.items.style.jackie.training.style16",
+    "timewatch.items.style.jackie.training.style17",
+    "timewatch.items.style.jackie.training.style2",
+    "timewatch.items.style.jackie.training.style3",
+    "timewatch.items.style.jackie.training.style4",
+    "timewatch.items.style.jackie.training.style5",
+    "timewatch.items.style.jackie.training.style6",
+    "timewatch.items.style.jackie.training.style7",
+    "timewatch.items.style.jackie.training.style8",
+    "timewatch.items.style.jackie.training.style9",
+    "timewatch.items.style.jackie.urban.default",
+    "timewatch.items.style.jackie.urban.style1",
+    "timewatch.items.style.jackie.urban.style2",
+    "timewatch.items.style.jackie.urban.style3",
+    "timewatch.items.style.jackie.urban.style4",
+    "timewatch.items.style.jackie.urban.style5",
+    "timewatch.items.style.jackie.urban.style6",
+    "timewatch.items.style.jackie.urban.style7"
+   ]
+  },
+  {
+   "sku": "timewatch.items.char.justin",
+   "styles": [
+    "timewatch.items.style.justin.cartoon.style01",
+    "timewatch.items.style.justin.default.carnaval",
+    "timewatch.items.style.justin.default.christmas",
+    "timewatch.items.style.justin.default.default",
+    "timewatch.items.style.justin.default.easter",
+    "timewatch.items.style.justin.default.halloween",
+    "timewatch.items.style.justin.default.igl",
+    "timewatch.items.style.justin.default.iglfall",
+    "timewatch.items.style.justin.default.leaguebronze",
+    "timewatch.items.style.justin.default.leaguediamond",
+    "timewatch.items.style.justin.default.leaguegold",
+    "timewatch.items.style.justin.default.leagueplatinum",
+    "timewatch.items.style.justin.default.leaguesilver",
+    "timewatch.items.style.justin.default.neon",
+    "timewatch.items.style.justin.default.robotic",
+    "timewatch.items.style.justin.default.style1",
+    "timewatch.items.style.justin.default.style10",
+    "timewatch.items.style.justin.default.style11",
+    "timewatch.items.style.justin.default.style12",
+    "timewatch.items.style.justin.default.style2",
+    "timewatch.items.style.justin.default.style3",
+    "timewatch.items.style.justin.default.style4",
+    "timewatch.items.style.justin.default.style5",
+    "timewatch.items.style.justin.default.style6",
+    "timewatch.items.style.justin.default.style7",
+    "timewatch.items.style.justin.default.style8",
+    "timewatch.items.style.justin.default.style9",
+    "timewatch.items.style.justin.training.default",
+    "timewatch.items.style.justin.training.style1",
+    "timewatch.items.style.justin.training.style10",
+    "timewatch.items.style.justin.training.style11",
+    "timewatch.items.style.justin.training.style12",
+    "timewatch.items.style.justin.training.style13",
+    "timewatch.items.style.justin.training.style14",
+    "timewatch.items.style.justin.training.style15",
+    "timewatch.items.style.justin.training.style16",
+    "timewatch.items.style.justin.training.style17",
+    "timewatch.items.style.justin.training.style18",
+    "timewatch.items.style.justin.training.style19",
+    "timewatch.items.style.justin.training.style2",
+    "timewatch.items.style.justin.training.style20",
+    "timewatch.items.style.justin.training.style21",
+    "timewatch.items.style.justin.training.style3",
+    "timewatch.items.style.justin.training.style4",
+    "timewatch.items.style.justin.training.style5",
+    "timewatch.items.style.justin.training.style6",
+    "timewatch.items.style.justin.training.style7",
+    "timewatch.items.style.justin.training.style8",
+    "timewatch.items.style.justin.training.style9",
+    "timewatch.items.style.justin.urban.default",
+    "timewatch.items.style.justin.urban.style1",
+    "timewatch.items.style.justin.urban.style2",
+    "timewatch.items.style.justin.urban.style3",
+    "timewatch.items.style.justin.urban.style4",
+    "timewatch.items.style.justin.urban.style5",
+    "timewatch.items.style.justin.urban.style6",
+    "timewatch.items.style.justin.urban.style7",
+    "timewatch.items.style.justin.urban.style8",
+    "timewatch.items.style.justin.urban.style9"
+   ]
+  },
+  {
+   "sku": "timewatch.items.char.levka",
+   "styles": [
+    "timewatch.items.style.levka.default.carnaval",
+    "timewatch.items.style.levka.default.christmas",
+    "timewatch.items.style.levka.default.default",
+    "timewatch.items.style.levka.default.easter",
+    "timewatch.items.style.levka.default.halloween",
+    "timewatch.items.style.levka.default.igl",
+    "timewatch.items.style.levka.default.iglfall",
+    "timewatch.items.style.levka.default.leaguebronze",
+    "timewatch.items.style.levka.default.leaguediamond",
+    "timewatch.items.style.levka.default.leaguegold",
+    "timewatch.items.style.levka.default.leagueplatinum",
+    "timewatch.items.style.levka.default.leaguesilver",
+    "timewatch.items.style.levka.default.neon",
+    "timewatch.items.style.levka.default.robotic",
+    "timewatch.items.style.levka.default.style1",
+    "timewatch.items.style.levka.default.style10",
+    "timewatch.items.style.levka.default.style11",
+    "timewatch.items.style.levka.default.style12",
+    "timewatch.items.style.levka.default.style2",
+    "timewatch.items.style.levka.default.style3",
+    "timewatch.items.style.levka.default.style4",
+    "timewatch.items.style.levka.default.style5",
+    "timewatch.items.style.levka.default.style6",
+    "timewatch.items.style.levka.default.style7",
+    "timewatch.items.style.levka.default.style8",
+    "timewatch.items.style.levka.default.style9",
+    "timewatch.items.style.levka.training.default",
+    "timewatch.items.style.levka.training.style1",
+    "timewatch.items.style.levka.training.style10",
+    "timewatch.items.style.levka.training.style11",
+    "timewatch.items.style.levka.training.style12",
+    "timewatch.items.style.levka.training.style13",
+    "timewatch.items.style.levka.training.style14",
+    "timewatch.items.style.levka.training.style15",
+    "timewatch.items.style.levka.training.style16",
+    "timewatch.items.style.levka.training.style17",
+    "timewatch.items.style.levka.training.style18",
+    "timewatch.items.style.levka.training.style19",
+    "timewatch.items.style.levka.training.style2",
+    "timewatch.items.style.levka.training.style20",
+    "timewatch.items.style.levka.training.style3",
+    "timewatch.items.style.levka.training.style4",
+    "timewatch.items.style.levka.training.style5",
+    "timewatch.items.style.levka.training.style6",
+    "timewatch.items.style.levka.training.style7",
+    "timewatch.items.style.levka.training.style8",
+    "timewatch.items.style.levka.training.style9",
+    "timewatch.items.style.levka.urban.default",
+    "timewatch.items.style.levka.urban.style1",
+    "timewatch.items.style.levka.urban.style2",
+    "timewatch.items.style.levka.urban.style3",
+    "timewatch.items.style.levka.urban.style4",
+    "timewatch.items.style.levka.urban.style5",
+    "timewatch.items.style.levka.urban.style6",
+    "timewatch.items.style.levka.urban.style7",
+    "timewatch.items.style.levka.urban.style8",
+    "timewatch.items.style.levka.urban.style9"
+   ]
+  },
+  {
+   "sku": "timewatch.items.char.toure",
+   "styles": [
+    "timewatch.items.style.toure.cartoon.style01",
+    "timewatch.items.style.toure.default.carnaval",
+    "timewatch.items.style.toure.default.christmas",
+    "timewatch.items.style.toure.default.default",
+    "timewatch.items.style.toure.default.easter",
+    "timewatch.items.style.toure.default.halloween",
+    "timewatch.items.style.toure.default.igl",
+    "timewatch.items.style.toure.default.iglfall",
+    "timewatch.items.style.toure.default.leaguebronze",
+    "timewatch.items.style.toure.default.leaguediamond",
+    "timewatch.items.style.toure.default.leaguegold",
+    "timewatch.items.style.toure.default.leagueplatinum",
+    "timewatch.items.style.toure.default.leaguesilver",
+    "timewatch.items.style.toure.default.neon",
+    "timewatch.items.style.toure.default.robotic",
+    "timewatch.items.style.toure.default.style1",
+    "timewatch.items.style.toure.default.style10",
+    "timewatch.items.style.toure.default.style11",
+    "timewatch.items.style.toure.default.style12",
+    "timewatch.items.style.toure.default.style13",
+    "timewatch.items.style.toure.default.style2",
+    "timewatch.items.style.toure.default.style3",
+    "timewatch.items.style.toure.default.style4",
+    "timewatch.items.style.toure.default.style5",
+    "timewatch.items.style.toure.default.style6",
+    "timewatch.items.style.toure.default.style7",
+    "timewatch.items.style.toure.default.style8",
+    "timewatch.items.style.toure.default.style9",
+    "timewatch.items.style.toure.training.default",
+    "timewatch.items.style.toure.training.style1",
+    "timewatch.items.style.toure.training.style10",
+    "timewatch.items.style.toure.training.style11",
+    "timewatch.items.style.toure.training.style12",
+    "timewatch.items.style.toure.training.style13",
+    "timewatch.items.style.toure.training.style14",
+    "timewatch.items.style.toure.training.style15",
+    "timewatch.items.style.toure.training.style16",
+    "timewatch.items.style.toure.training.style17",
+    "timewatch.items.style.toure.training.style18",
+    "timewatch.items.style.toure.training.style19",
+    "timewatch.items.style.toure.training.style2",
+    "timewatch.items.style.toure.training.style3",
+    "timewatch.items.style.toure.training.style4",
+    "timewatch.items.style.toure.training.style5",
+    "timewatch.items.style.toure.training.style6",
+    "timewatch.items.style.toure.training.style7",
+    "timewatch.items.style.toure.training.style8",
+    "timewatch.items.style.toure.training.style9",
+    "timewatch.items.style.toure.urban.default",
+    "timewatch.items.style.toure.urban.style1",
+    "timewatch.items.style.toure.urban.style2",
+    "timewatch.items.style.toure.urban.style3",
+    "timewatch.items.style.toure.urban.style4",
+    "timewatch.items.style.toure.urban.style5",
+    "timewatch.items.style.toure.urban.style6",
+    "timewatch.items.style.toure.urban.style7",
+    "timewatch.items.style.toure.urban.style8",
+    "timewatch.items.style.toure.urban.style9"
+   ]
+  },
+  {
+   "sku": "timewatch.items.char.violet",
+   "styles": [
+    "timewatch.items.style.violet.default.carnaval",
+    "timewatch.items.style.violet.default.christmas",
+    "timewatch.items.style.violet.default.default",
+    "timewatch.items.style.violet.default.easter",
+    "timewatch.items.style.violet.default.halloween",
+    "timewatch.items.style.violet.default.igl",
+    "timewatch.items.style.violet.default.iglfall",
+    "timewatch.items.style.violet.default.leaguebronze",
+    "timewatch.items.style.violet.default.leaguediamond",
+    "timewatch.items.style.violet.default.leaguegold",
+    "timewatch.items.style.violet.default.leagueplatinum",
+    "timewatch.items.style.violet.default.leaguesilver",
+    "timewatch.items.style.violet.default.neon",
+    "timewatch.items.style.violet.default.robotic",
+    "timewatch.items.style.violet.default.style1",
+    "timewatch.items.style.violet.default.style10",
+    "timewatch.items.style.violet.default.style11",
+    "timewatch.items.style.violet.default.style12",
+    "timewatch.items.style.violet.default.style2",
+    "timewatch.items.style.violet.default.style3",
+    "timewatch.items.style.violet.default.style4",
+    "timewatch.items.style.violet.default.style5",
+    "timewatch.items.style.violet.default.style6",
+    "timewatch.items.style.violet.default.style7",
+    "timewatch.items.style.violet.default.style8",
+    "timewatch.items.style.violet.default.style9",
+    "timewatch.items.style.violet.training.default",
+    "timewatch.items.style.violet.training.style1",
+    "timewatch.items.style.violet.training.style10",
+    "timewatch.items.style.violet.training.style11",
+    "timewatch.items.style.violet.training.style12",
+    "timewatch.items.style.violet.training.style13",
+    "timewatch.items.style.violet.training.style14",
+    "timewatch.items.style.violet.training.style15",
+    "timewatch.items.style.violet.training.style16",
+    "timewatch.items.style.violet.training.style17",
+    "timewatch.items.style.violet.training.style2",
+    "timewatch.items.style.violet.training.style3",
+    "timewatch.items.style.violet.training.style4",
+    "timewatch.items.style.violet.training.style5",
+    "timewatch.items.style.violet.training.style6",
+    "timewatch.items.style.violet.training.style7",
+    "timewatch.items.style.violet.training.style8",
+    "timewatch.items.style.violet.training.style9",
+    "timewatch.items.style.violet.urban.default",
+    "timewatch.items.style.violet.urban.style1",
+    "timewatch.items.style.violet.urban.style2",
+    "timewatch.items.style.violet.urban.style3",
+    "timewatch.items.style.violet.urban.style4",
+    "timewatch.items.style.violet.urban.style5",
+    "timewatch.items.style.violet.urban.style6",
+    "timewatch.items.style.violet.urban.style7",
+    "timewatch.items.style.violet.urban.style8",
+    "timewatch.items.style.violet.urban.style9"
+   ]
+  }
+ ],
+ "weapons": [
+  {
+   "sku": "timewatch.items.weapon.blaster",
+   "styles": [
+    "timewatch.items.wpnstyle.blaster.default.default",
+    "timewatch.items.wpnstyle.blaster.default.neon",
+    "timewatch.items.wpnstyle.blaster.default.qlc2020",
+    "timewatch.items.wpnstyle.blaster.default.style1",
+    "timewatch.items.wpnstyle.blaster.default.style10",
+    "timewatch.items.wpnstyle.blaster.default.style11",
+    "timewatch.items.wpnstyle.blaster.default.style12",
+    "timewatch.items.wpnstyle.blaster.default.style13",
+    "timewatch.items.wpnstyle.blaster.default.style14",
+    "timewatch.items.wpnstyle.blaster.default.style15",
+    "timewatch.items.wpnstyle.blaster.default.style16",
+    "timewatch.items.wpnstyle.blaster.default.style17",
+    "timewatch.items.wpnstyle.blaster.default.style18",
+    "timewatch.items.wpnstyle.blaster.default.style19",
+    "timewatch.items.wpnstyle.blaster.default.style2",
+    "timewatch.items.wpnstyle.blaster.default.style20",
+    "timewatch.items.wpnstyle.blaster.default.style21",
+    "timewatch.items.wpnstyle.blaster.default.style3",
+    "timewatch.items.wpnstyle.blaster.default.style4",
+    "timewatch.items.wpnstyle.blaster.default.style5",
+    "timewatch.items.wpnstyle.blaster.default.style6",
+    "timewatch.items.wpnstyle.blaster.default.style7",
+    "timewatch.items.wpnstyle.blaster.default.style8",
+    "timewatch.items.wpnstyle.blaster.default.style9",
+    "timewatch.items.wpnstyle.blaster.default.tourney_2",
+    "timewatch.items.wpnstyle.blaster.default_02.default"
+   ]
+  },
+  {
+   "sku": "timewatch.items.weapon.grenade",
+   "styles": [
+    "timewatch.items.wpnstyle.grenade.default.default",
+    "timewatch.items.wpnstyle.grenade.default.neon",
+    "timewatch.items.wpnstyle.grenade.default.robotic",
+    "timewatch.items.wpnstyle.grenade.default.style1",
+    "timewatch.items.wpnstyle.grenade.default.style10",
+    "timewatch.items.wpnstyle.grenade.default.style11",
+    "timewatch.items.wpnstyle.grenade.default.style12",
+    "timewatch.items.wpnstyle.grenade.default.style13",
+    "timewatch.items.wpnstyle.grenade.default.style14",
+    "timewatch.items.wpnstyle.grenade.default.style15",
+    "timewatch.items.wpnstyle.grenade.default.style16",
+    "timewatch.items.wpnstyle.grenade.default.style17",
+    "timewatch.items.wpnstyle.grenade.default.style18",
+    "timewatch.items.wpnstyle.grenade.default.style19",
+    "timewatch.items.wpnstyle.grenade.default.style2",
+    "timewatch.items.wpnstyle.grenade.default.style20",
+    "timewatch.items.wpnstyle.grenade.default.style21",
+    "timewatch.items.wpnstyle.grenade.default.style3",
+    "timewatch.items.wpnstyle.grenade.default.style4",
+    "timewatch.items.wpnstyle.grenade.default.style5",
+    "timewatch.items.wpnstyle.grenade.default.style6",
+    "timewatch.items.wpnstyle.grenade.default.style7",
+    "timewatch.items.wpnstyle.grenade.default.style8",
+    "timewatch.items.wpnstyle.grenade.default.style9"
+   ]
+  },
+  {
+   "sku": "timewatch.items.weapon.laser",
+   "styles": [
+    "timewatch.items.wpnstyle.laser.default.default",
+    "timewatch.items.wpnstyle.laser.default.neon",
+    "timewatch.items.wpnstyle.laser.default.robotic",
+    "timewatch.items.wpnstyle.laser.default.style1",
+    "timewatch.items.wpnstyle.laser.default.style10",
+    "timewatch.items.wpnstyle.laser.default.style11",
+    "timewatch.items.wpnstyle.laser.default.style12",
+    "timewatch.items.wpnstyle.laser.default.style13",
+    "timewatch.items.wpnstyle.laser.default.style14",
+    "timewatch.items.wpnstyle.laser.default.style15",
+    "timewatch.items.wpnstyle.laser.default.style16",
+    "timewatch.items.wpnstyle.laser.default.style17",
+    "timewatch.items.wpnstyle.laser.default.style18",
+    "timewatch.items.wpnstyle.laser.default.style19",
+    "timewatch.items.wpnstyle.laser.default.style2",
+    "timewatch.items.wpnstyle.laser.default.style20",
+    "timewatch.items.wpnstyle.laser.default.style21",
+    "timewatch.items.wpnstyle.laser.default.style3",
+    "timewatch.items.wpnstyle.laser.default.style4",
+    "timewatch.items.wpnstyle.laser.default.style5",
+    "timewatch.items.wpnstyle.laser.default.style6",
+    "timewatch.items.wpnstyle.laser.default.style7",
+    "timewatch.items.wpnstyle.laser.default.style8",
+    "timewatch.items.wpnstyle.laser.default.style9",
+    "timewatch.items.wpnstyle.laser.default_02.default"
+   ]
+  },
+  {
+   "sku": "timewatch.items.weapon.shotgun",
+   "styles": [
+    "timewatch.items.wpnstyle.shotgun.default.default",
+    "timewatch.items.wpnstyle.shotgun.default.neon",
+    "timewatch.items.wpnstyle.shotgun.default.robotic",
+    "timewatch.items.wpnstyle.shotgun.default.style1",
+    "timewatch.items.wpnstyle.shotgun.default.style10",
+    "timewatch.items.wpnstyle.shotgun.default.style11",
+    "timewatch.items.wpnstyle.shotgun.default.style12",
+    "timewatch.items.wpnstyle.shotgun.default.style13",
+    "timewatch.items.wpnstyle.shotgun.default.style14",
+    "timewatch.items.wpnstyle.shotgun.default.style15",
+    "timewatch.items.wpnstyle.shotgun.default.style16",
+    "timewatch.items.wpnstyle.shotgun.default.style17",
+    "timewatch.items.wpnstyle.shotgun.default.style18",
+    "timewatch.items.wpnstyle.shotgun.default.style19",
+    "timewatch.items.wpnstyle.shotgun.default.style2",
+    "timewatch.items.wpnstyle.shotgun.default.style20",
+    "timewatch.items.wpnstyle.shotgun.default.style21",
+    "timewatch.items.wpnstyle.shotgun.default.style3",
+    "timewatch.items.wpnstyle.shotgun.default.style4",
+    "timewatch.items.wpnstyle.shotgun.default.style5",
+    "timewatch.items.wpnstyle.shotgun.default.style6",
+    "timewatch.items.wpnstyle.shotgun.default.style7",
+    "timewatch.items.wpnstyle.shotgun.default.style8",
+    "timewatch.items.wpnstyle.shotgun.default.style9"
+   ]
+  },
+  {
+   "sku": "timewatch.items.weapon.smg",
+   "styles": [
+    "timewatch.items.wpnstyle.smg.default.default",
+    "timewatch.items.wpnstyle.smg.default.neon",
+    "timewatch.items.wpnstyle.smg.default.style1",
+    "timewatch.items.wpnstyle.smg.default.style10",
+    "timewatch.items.wpnstyle.smg.default.style11",
+    "timewatch.items.wpnstyle.smg.default.style12",
+    "timewatch.items.wpnstyle.smg.default.style13",
+    "timewatch.items.wpnstyle.smg.default.style14",
+    "timewatch.items.wpnstyle.smg.default.style15",
+    "timewatch.items.wpnstyle.smg.default.style16",
+    "timewatch.items.wpnstyle.smg.default.style17",
+    "timewatch.items.wpnstyle.smg.default.style18",
+    "timewatch.items.wpnstyle.smg.default.style19",
+    "timewatch.items.wpnstyle.smg.default.style2",
+    "timewatch.items.wpnstyle.smg.default.style20",
+    "timewatch.items.wpnstyle.smg.default.style21",
+    "timewatch.items.wpnstyle.smg.default.style22",
+    "timewatch.items.wpnstyle.smg.default.style23",
+    "timewatch.items.wpnstyle.smg.default.style24",
+    "timewatch.items.wpnstyle.smg.default.style3",
+    "timewatch.items.wpnstyle.smg.default.style4",
+    "timewatch.items.wpnstyle.smg.default.style5",
+    "timewatch.items.wpnstyle.smg.default.style6",
+    "timewatch.items.wpnstyle.smg.default.style7",
+    "timewatch.items.wpnstyle.smg.default.style8",
+    "timewatch.items.wpnstyle.smg.default.style9"
+   ]
+  },
+  {
+   "sku": "timewatch.items.weapon.sniper",
+   "styles": [
+    "timewatch.items.wpnstyle.sniper.default.default",
+    "timewatch.items.wpnstyle.sniper.default.neon",
+    "timewatch.items.wpnstyle.sniper.default.style1",
+    "timewatch.items.wpnstyle.sniper.default.style10",
+    "timewatch.items.wpnstyle.sniper.default.style11",
+    "timewatch.items.wpnstyle.sniper.default.style12",
+    "timewatch.items.wpnstyle.sniper.default.style13",
+    "timewatch.items.wpnstyle.sniper.default.style14",
+    "timewatch.items.wpnstyle.sniper.default.style15",
+    "timewatch.items.wpnstyle.sniper.default.style16",
+    "timewatch.items.wpnstyle.sniper.default.style17",
+    "timewatch.items.wpnstyle.sniper.default.style18",
+    "timewatch.items.wpnstyle.sniper.default.style19",
+    "timewatch.items.wpnstyle.sniper.default.style2",
+    "timewatch.items.wpnstyle.sniper.default.style20",
+    "timewatch.items.wpnstyle.sniper.default.style21",
+    "timewatch.items.wpnstyle.sniper.default.style3",
+    "timewatch.items.wpnstyle.sniper.default.style4",
+    "timewatch.items.wpnstyle.sniper.default.style5",
+    "timewatch.items.wpnstyle.sniper.default.style6",
+    "timewatch.items.wpnstyle.sniper.default.style7",
+    "timewatch.items.wpnstyle.sniper.default.style8",
+    "timewatch.items.wpnstyle.sniper.default.style9"
+   ]
+  }
+ ],
+ "playertitles": [
+  {
+   "sku": "timewatch.items.playertitle.advanced",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.allstar",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.athlete",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.automata",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.bender",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.brawler",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.btactician",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.cdroid",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.cexpert",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.challenger",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.chilko",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.chunter",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.clooper",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.cmaster",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.commander",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.eagleye",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.elite",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.exmachina",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.fesnaola",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.fhermida",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.firstclass",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.gclocker",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.gferretti",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.ginvader",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.glpro",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.gpalau",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.gpujo",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.hdriver",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.ilaurente",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.jbengoa",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.jlago",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.ktihon",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.laserprop",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.master",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.mcabanas",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.mscientist",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.mvp",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.nblaster",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.nburgos",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.ncampelo",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.nmaier",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.nranger",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.nshifter",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.pajuggler",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.pbustamante",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.qexpert",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.qgod",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.qlcs2pchamp",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.qlcs2pelite",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.qlcs2ppro",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.qlcs2rchamp",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.qlcs2relite",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.qlcs2rpo",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.qlegend",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.qmajor",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.qspecialist",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.reduelist",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.riflepro",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.rookie",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.rscientist",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.runwinder",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.rvoyager",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.sconqueror",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.sgpro",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.skillful",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.smgpro",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.srider",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.talented",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.tbreaker",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.texplorer",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.tkeeper",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.ttraveller",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.underdog",
+   "styles": []
+  },
+  {
+   "sku": "timewatch.items.playertitle.wmaster",
+   "styles": []
+  }
+ ]
+}
