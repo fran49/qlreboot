@@ -36,6 +36,12 @@ IPv4 address. Both PCs must be on the same LAN or VPN, and the host may need to 
 port 7777 through Windows Firewall. This path is experimental and has not been verified
 with two real PCs; use it for LAN/VPN tests only, not as a public Internet service.
 
+EXPERIMENTAL NO-STEAM DIAGNOSTIC
+Close Steam and choose "Probe without Steam (experimental)". It uses a separate profile at
+%LOCALAPPDATA%\QLLocalSteamlessTest with Unreal's Null/IP settings. The launcher does not
+start Steam, but the game's/EAC's own startup may still start or require it. This is a test
+of feasibility only; it does not create a playable match and does not change game files.
+
 PROBLEMS
 * "Game not found": point the launcher to the game folder (the one with Launch_Game.exe).
 * "No write access to the game folder": run QLLocal.exe once as administrator.

@@ -129,6 +129,7 @@ namespace QLLocal
             mode.Items.Add(Lang.T("Solo (bots on this PC)", "Одиночная игра (боты на этом ПК)"));
             mode.Items.Add(Lang.T("Host a LAN match", "Создать игру по локальной сети"));
             mode.Items.Add(Lang.T("Join a LAN match", "Присоединиться к игре по локальной сети"));
+            mode.Items.Add(Lang.T("Probe without Steam (experimental)", "Проверка без Steam (эксперимент)"));
             mode.SelectedIndex = Math.Min(selectedMode, mode.Items.Count - 1);
             mapLabel.Text = Lang.T("Map:", "Карта:");
             pointsLabel.Text = Lang.T("Rounds to win:", "Раундов до победы:");
@@ -149,7 +150,7 @@ namespace QLLocal
         {
             int selected = Math.Max(0, mode.SelectedIndex);
             bool joining = selected == 2;
-            bool matchSettings = selected != 2;
+            bool matchSettings = selected == 0 || selected == 1;
             mapLabel.Visible = map.Visible = pointsLabel.Visible = points.Visible = matchSettings;
             bots.Visible = selected == 0;
             hostIpLabel.Visible = hostIp.Visible = joining;
@@ -159,8 +160,11 @@ namespace QLLocal
                 : joining
                     ? Lang.T("Enter the host's private IPv4 address, then press Play. Both players must be on the same LAN or VPN.",
                              "Introduce la IPv4 privada del anfitrión y pulsa «Jugar». Ambos deben estar en la misma LAN o VPN.")
-                    : Lang.T("Press Play to start the local server and game. In-game: Play → casual 1v1 or 2v2.",
-                             "Pulsa «Jugar» para iniciar el servidor local y el juego. Dentro: Jugar → casual 1v1 o 2v2.");
+                    : selected == 3
+                        ? Lang.T("Diagnostic only: uses an isolated Unreal Null/IP profile and does not start Steam itself. The game or EAC may still require Steam.",
+                                 "Solo diagnóstico: usa un perfil aislado Null/IP de Unreal y no inicia Steam por su cuenta. El juego o EAC aún podrían exigir Steam.")
+                        : Lang.T("Press Play to start the local server and game. In-game: Play → casual 1v1 or 2v2.",
+                                 "Pulsa «Jugar» para iniciar el servidor local y el juego. Dentro: Jugar → casual 1v1 o 2v2.");
         }
 
         // ---------------------------------------------------------------- log
@@ -180,7 +184,7 @@ namespace QLLocal
             Lang.Ru = settings.TryGetValue("language", out l) && l == "ru";
             lang.SelectedIndex = Lang.Ru ? 1 : 0;
             int savedMode;
-            savedMode = settings.TryGetValue("mode", out l) && int.TryParse(l, out savedMode) ? Math.Max(0, Math.Min(2, savedMode)) : 0;
+            savedMode = settings.TryGetValue("mode", out l) && int.TryParse(l, out savedMode) ? Math.Max(0, Math.Min(3, savedMode)) : 0;
             if (settings.TryGetValue("lanHost", out l)) hostIp.Text = l;
             ApplyTexts();
             mode.SelectedIndex = savedMode;
@@ -298,7 +302,7 @@ namespace QLLocal
                 cancel = true;
                 play.Enabled = false;
                 Log(Lang.T("Stopping the server...", "Останавливаю сервер..."));
-                if (mode.SelectedIndex != 2) Game.KillHosts();
+                if (mode.SelectedIndex != 2 && mode.SelectedIndex != 3) Game.KillHosts();
                 return;
             }
             if (!ready) return;
@@ -317,7 +321,14 @@ namespace QLLocal
             bool withBots = selectedMode == 0 && bots.Checked;
             bool hostLan = selectedMode == 1;
             bool joinLan = selectedMode == 2;
-            if ((hostLan || joinLan) && Game.ClientRunning())
+            bool noSteamProbe = selectedMode == 3;
+            if (noSteamProbe && Game.SteamRunning())
+            {
+                MessageBox.Show(this, Lang.T("Close the Steam client completely before running this diagnostic.", "Cierra completamente el cliente Steam antes de ejecutar este diagnóstico."),
+                                Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if ((hostLan || joinLan || noSteamProbe) && Game.ClientRunning())
             {
                 MessageBox.Show(this, Lang.T("Close the already running game first, then start this LAN role so its backend address is applied.",
                                              "Cierra primero el juego que ya está abierto y luego inicia este modo LAN para aplicar la dirección del backend."),
@@ -327,17 +338,17 @@ namespace QLLocal
             cancel = false;
             bots.Enabled = false;
             mode.Enabled = hostIp.Enabled = false;
-            worker = new Thread(() => Run(withBots, hostLan, joinLan, targetHost)) { IsBackground = true };
+            worker = new Thread(() => Run(withBots, hostLan, joinLan, noSteamProbe, targetHost)) { IsBackground = true };
             worker.Start();
             play.Text = Lang.T("Stop server", "Остановить сервер");
         }
 
-        void Run(bool withBots, bool hostLan, bool joinLan, string targetHost)
+        void Run(bool withBots, bool hostLan, bool joinLan, bool noSteamProbe, string targetHost)
         {
             bool startedHost = false;
             try
             {
-                if (!Game.SteamRunning())
+                if (!noSteamProbe && !Game.SteamRunning())
                 {
                     Log(Lang.T("Steam is not running — starting it...", "Steam не запущен — запускаю..."));
                     try { Process.Start("steam://open/main"); } catch { }
@@ -353,11 +364,28 @@ namespace QLLocal
                     backend.Start();
                 }
                 backend.GameHost = joinLan ? targetHost : "127.0.0.1";
-                if (joinLan)
+                if (joinLan || noSteamProbe)
                 {
-                    Log(Lang.T("Joining host ", "Uniéndose al anfitrión ") + targetHost + ":7777...");
-                    if (!Game.ClientRunning()) game.StartClient(backend.Port);
-                    for (int i = 0; i < 180 && !Game.ClientRunning() && !cancel; i++) Thread.Sleep(1000);
+                    if (noSteamProbe)
+                        Log(Lang.T("Starting isolated no-Steam diagnostic profile. The launcher will not start Steam; the game/EAC may still require it.",
+                                   "Iniciando perfil de diagnóstico aislado sin Steam. El lanzador no inicia Steam; el juego/EAC aún podrían exigirlo."));
+                    else
+                        Log(Lang.T("Joining host ", "Uniéndose al anfitrión ") + targetHost + ":7777...");
+                    if (!Game.ClientRunning()) game.StartClient(backend.Port, noSteamProbe);
+                    bool steamStartedByBootstrap = false;
+                    for (int i = 0; i < 180 && !Game.ClientRunning() && !cancel; i++)
+                    {
+                        if (noSteamProbe && !steamStartedByBootstrap && Game.SteamRunning())
+                        {
+                            steamStartedByBootstrap = true;
+                            Log(Lang.T("Steam was started by the game/EAC bootstrap; this run is not a Steam-free result.",
+                                       "El arranque del juego/EAC inició Steam; esta ejecución no cuenta como resultado sin Steam."));
+                        }
+                        Thread.Sleep(1000);
+                    }
+                    if (noSteamProbe && !steamStartedByBootstrap && Game.SteamRunning())
+                        Log(Lang.T("Steam was started by the game/EAC bootstrap; this run is not a Steam-free result.",
+                                   "El arranque del juego/EAC inició Steam; esta ejecución no cuenta como resultado sin Steam."));
                     if (Game.ClientRunning()) Log(Lang.T("Game started. The matchmaking response points to the LAN host.", "Juego iniciado. El matchmaking apunta al anfitrión de la LAN."));
                     else if (!cancel) Log(Lang.T("The game did not start within 3 minutes (check Steam and EasyAntiCheat).", "El juego no se inició en 3 minutos (revisa Steam y EasyAntiCheat)."));
                     while (Game.ClientRunning() && !cancel) Thread.Sleep(2000);
@@ -403,7 +431,7 @@ namespace QLLocal
             finally
             {
                 if (startedHost) Game.KillHosts();
-                Log(joinLan ? Lang.T("Client stopped.", "Клиент остановлен.") : Lang.T("Server stopped.", "Сервер остановлен."));
+                Log(joinLan || noSteamProbe ? Lang.T("Client stopped.", "Клиент остановлен.") : Lang.T("Server stopped.", "Сервер остановлен."));
                 if (!IsDisposed)
                     BeginInvoke((Action)(() =>
                     {
@@ -419,7 +447,7 @@ namespace QLLocal
         void OnClosing(object sender, FormClosingEventArgs e)
         {
             cancel = true;
-            if (mode.SelectedIndex != 2) Game.KillHosts();
+            if (mode.SelectedIndex != 2 && mode.SelectedIndex != 3) Game.KillHosts();
             if (backend != null) backend.Stop();
             try { if (logFile != null) logFile.Dispose(); } catch { }
         }

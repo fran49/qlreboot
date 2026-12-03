@@ -49,6 +49,15 @@ for UDP game traffic (default port 7777). This is a prototype path: it has not y
 with two real PCs, and authentication/session behavior may require further work. It is intended
 for LAN/VPN testing, not public Internet matchmaking.
 
+## Experimental no-Steam diagnostic
+
+The launcher has a **Probe without Steam (experimental)** mode. Close Steam first. It starts the
+client through the normal game/EAC launcher, uses a separate profile at
+`%LOCALAPPDATA%\QLLocalSteamlessTest`, and asks Unreal for the Null online subsystem and IP
+net driver. It does not edit the installed game files or imitate Steam ownership/authentication.
+The game or EAC can still start or require Steam; if that happens, the launcher logs it. This mode
+is only a feasibility probe and does not host a playable match.
+
 ## Customize the bots
 
 ```

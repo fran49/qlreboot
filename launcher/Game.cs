@@ -262,17 +262,33 @@ namespace QLLocal
         }
 
         // ---------------------------------------------------------------- client
-        public void StartClient(int backendPort)
+        public void StartClient(int backendPort, bool nullSubsystem = false)
         {
+            string userDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "QLLocalSteamlessTest");
+            if (nullSubsystem)
+            {
+                string cfg = Path.Combine(userDir, @"Saved\Config\WindowsNoEditor");
+                Directory.CreateDirectory(cfg);
+                File.WriteAllText(Path.Combine(cfg, "Engine.ini"),
+                    "[OnlineSubsystem]\r\nDefaultPlatformService=Null\r\n\r\n" +
+                    "[/Script/Engine.GameEngine]\r\n!NetDriverDefinitions=ClearArray\r\n" +
+                    "+NetDriverDefinitions=(DefName=\"GameNetDriver\",DriverClassName=\"OnlineSubsystemUtils.IpNetDriver\")\r\n\r\n" +
+                    "[OnlineSubsystemSteam]\r\nbEnabled=false\r\n",
+                    Encoding.ASCII);
+            }
             // through the EasyAntiCheat launcher, like Steam does
             var psi = new ProcessStartInfo(Path.Combine(GameDir, "Launch_Game.exe"))
             {
-                Arguments = "-BackendURL=http://127.0.0.1:" + backendPort,
+                Arguments = "-BackendURL=http://127.0.0.1:" + backendPort +
+                            (nullSubsystem ? " -UserDir=" + Quote(userDir + "\\") : ""),
                 WorkingDirectory = GameDir,
                 UseShellExecute = false,
             };
-            psi.EnvironmentVariables["SteamAppId"] = AppId;
-            psi.EnvironmentVariables["SteamGameId"] = AppId;
+            if (!nullSubsystem)
+            {
+                psi.EnvironmentVariables["SteamAppId"] = AppId;
+                psi.EnvironmentVariables["SteamGameId"] = AppId;
+            }
             Process.Start(psi);
         }
 
