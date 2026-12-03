@@ -41,6 +41,7 @@ namespace QLLocal
         readonly ComboBox lang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 110 };
         readonly ComboBox mode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 235 };
         readonly TextBox hostIp = new TextBox { Width = 170 };
+        readonly TextBox customName = new TextBox { Width = 235 };
         readonly ComboBox map = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
         readonly NumericUpDown points = new NumericUpDown { Minimum = 1, Maximum = 5, Value = 1, Width = 60 };
         readonly CheckBox bots = new CheckBox { Checked = true, AutoSize = true };
@@ -50,6 +51,7 @@ namespace QLLocal
         readonly Label pointsLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
         readonly Label langLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left, Text = "Language / Язык:" };
         readonly Label modeLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
+        readonly Label customNameLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
         readonly Label hostIpLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
         readonly Label hint = new Label { AutoSize = true, ForeColor = Color.DimGray };
         readonly Label gameLabel = new Label { AutoSize = true, ForeColor = Color.DimGray };
@@ -82,11 +84,13 @@ namespace QLLocal
             top.Controls.Add(pointsLabel, 2, 2);
             top.Controls.Add(points, 3, 2);
             top.Controls.Add(bots, 1, 3);
-            top.Controls.Add(hostIpLabel, 0, 4);
-            top.Controls.Add(hostIp, 1, 4);
-            top.Controls.Add(hint, 1, 5);
+            top.Controls.Add(customNameLabel, 0, 4);
+            top.Controls.Add(customName, 1, 4);
+            top.Controls.Add(hostIpLabel, 0, 5);
+            top.Controls.Add(hostIp, 1, 5);
+            top.Controls.Add(hint, 1, 6);
             top.SetColumnSpan(hint, 3);
-            top.Controls.Add(gameLabel, 1, 6);
+            top.Controls.Add(gameLabel, 1, 7);
             top.SetColumnSpan(gameLabel, 3);
 
             var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 52, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(10, 6, 10, 6) };
@@ -104,6 +108,12 @@ namespace QLLocal
                 UpdateModeUi();
             };
             hostIp.Leave += (s, e) => { if (!loading) WriteSetting("lanHost", hostIp.Text.Trim()); };
+            customName.Leave += (s, e) =>
+            {
+                if (loading) return;
+                customName.Text = CleanPlayerName(customName.Text);
+                WriteSetting("playerName", customName.Text);
+            };
             // match.ini is read by the host before every match: changes apply to the next one
             map.SelectedIndexChanged += (s, e) => OnSettingsChanged();
             points.ValueChanged += (s, e) => OnSettingsChanged();
@@ -135,6 +145,7 @@ namespace QLLocal
             pointsLabel.Text = Lang.T("Rounds to win:", "Раундов до победы:");
             bots.Text = Lang.T("Bots", "Боты");
             modeLabel.Text = Lang.T("Play mode:", "Режим игры:");
+            customNameLabel.Text = Lang.T("Player name:", "Имя игрока:");
             hostIpLabel.Text = Lang.T("Host IPv4 address:", "IPv4-адрес хоста:");
             play.Text = Running ? Lang.T("Stop server", "Остановить сервер") : Lang.T("Play", "Играть");
             int sel = map.SelectedIndex;
@@ -154,6 +165,7 @@ namespace QLLocal
             mapLabel.Visible = map.Visible = pointsLabel.Visible = points.Visible = matchSettings;
             bots.Visible = selected == 0;
             hostIpLabel.Visible = hostIp.Visible = joining;
+            customNameLabel.Visible = customName.Visible = true;
             hint.Text = selected == 1
                 ? Lang.T("This PC becomes the playable host. Give your friend this PC's LAN IPv4 address; they choose Join and enter it.",
                          "Este PC será el anfitrión jugable. Comparte su IPv4 local; tu amigo elige «Unirse» e introduce esa dirección.")
@@ -186,6 +198,7 @@ namespace QLLocal
             int savedMode;
             savedMode = settings.TryGetValue("mode", out l) && int.TryParse(l, out savedMode) ? Math.Max(0, Math.Min(3, savedMode)) : 0;
             if (settings.TryGetValue("lanHost", out l)) hostIp.Text = l;
+            if (settings.TryGetValue("playerName", out l)) customName.Text = CleanPlayerName(l);
             ApplyTexts();
             mode.SelectedIndex = savedMode;
             LoadMatchIni();
@@ -252,6 +265,19 @@ namespace QLLocal
             try { File.WriteAllText(SettingsFile, sb.ToString()); } catch { }
         }
 
+        static string CleanPlayerName(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return "";
+            var b = new StringBuilder();
+            foreach (char c in value.Trim())
+            {
+                if (char.IsControl(c)) continue;
+                if (b.Length >= 24) break;
+                b.Append(c);
+            }
+            return b.ToString().Trim();
+        }
+
         // ---------------------------------------------------------------- match.ini
         string MatchIni { get { return Path.Combine(root, "match.ini"); } }
 
@@ -308,6 +334,9 @@ namespace QLLocal
             if (!ready) return;
             int selectedMode = mode.SelectedIndex;
             string targetHost = hostIp.Text.Trim();
+            string displayName = CleanPlayerName(customName.Text);
+            customName.Text = displayName;
+            WriteSetting("playerName", displayName);
             if (selectedMode == 2)
             {
                 IPAddress parsed;
@@ -337,18 +366,18 @@ namespace QLLocal
             }
             cancel = false;
             bots.Enabled = false;
-            mode.Enabled = hostIp.Enabled = false;
-            worker = new Thread(() => Run(withBots, hostLan, joinLan, noSteamProbe, targetHost)) { IsBackground = true };
+            mode.Enabled = hostIp.Enabled = customName.Enabled = false;
+            worker = new Thread(() => Run(withBots, hostLan, joinLan, noSteamProbe, targetHost, displayName)) { IsBackground = true };
             worker.Start();
             play.Text = Lang.T("Stop server", "Остановить сервер");
         }
 
-        void Run(bool withBots, bool hostLan, bool joinLan, bool noSteamProbe, string targetHost)
+        void Run(bool withBots, bool hostLan, bool joinLan, bool noSteamProbe, string targetHost, string displayName)
         {
             bool startedHost = false;
             try
             {
-                if (!noSteamProbe && !Game.SteamRunning())
+                if (!noSteamProbe && !hostLan && !Game.SteamRunning())
                 {
                     Log(Lang.T("Steam is not running — starting it...", "Steam не запущен — запускаю..."));
                     try { Process.Start("steam://open/main"); } catch { }
@@ -363,6 +392,7 @@ namespace QLLocal
                     backend = new Backend(root, Path.Combine(root, "player_save.json"), Log);
                     backend.Start();
                 }
+                backend.CustomUserName = displayName;
                 backend.GameHost = joinLan ? targetHost : "127.0.0.1";
                 if (joinLan || noSteamProbe)
                 {
@@ -371,7 +401,7 @@ namespace QLLocal
                                    "Iniciando perfil de diagnóstico aislado sin Steam. El lanzador no inicia Steam; el juego/EAC aún podrían exigirlo."));
                     else
                         Log(Lang.T("Joining host ", "Uniéndose al anfitrión ") + targetHost + ":7777...");
-                    if (!Game.ClientRunning()) game.StartClient(backend.Port, noSteamProbe);
+                    if (!Game.ClientRunning()) game.StartClient(backend.Port, joinLan || noSteamProbe);
                     bool steamStartedByBootstrap = false;
                     for (int i = 0; i < 180 && !Game.ClientRunning() && !cancel; i++)
                     {
@@ -392,13 +422,13 @@ namespace QLLocal
                     return;
                 }
                 game.EnsureHostExe();
-                game.WriteHostConfig();
+                game.WriteHostConfig(hostLan);
                 bool clientWasRunning = Game.ClientRunning();
                 if (clientWasRunning)
                     Log(Lang.T("The game is already running — once the server is ready, just press Play in it again.",
                                "Игра уже запущена — когда сервер будет готов, просто снова нажмите в ней «Играть»."));
                 startedHost = true;
-                var host = game.StartHost(backend.Port, withBots, hostLan, () => cancel);
+                var host = game.StartHost(backend.Port, withBots, hostLan, hostLan, () => cancel);
                 if (cancel) return;
                 if (host == null)
                     throw new Exception(Lang.T("the server failed to start 3 times in a row. Logs: ", "сервер не запустился 3 раза подряд. Логи: ") + game.HostUserDir);
@@ -438,7 +468,7 @@ namespace QLLocal
                         play.Text = Lang.T("Play", "Играть");
                         play.Enabled = true;
                         bots.Enabled = true;
-                        mode.Enabled = hostIp.Enabled = true;
+                        mode.Enabled = hostIp.Enabled = customName.Enabled = true;
                         UpdateModeUi();
                     }));
             }

@@ -58,6 +58,9 @@ net driver. It does not edit the installed game files or imitate Steam ownership
 The game or EAC can still start or require Steam; if that happens, the launcher logs it. This mode
 is only a feasibility probe and does not host a playable match.
 
+The **Player name** field sets the display name returned by the local fake backend. It does not
+replace the Steam account identity used by any remaining Steam subsystem.
+
 ## Customize the bots
 
 ```

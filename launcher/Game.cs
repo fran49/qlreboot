@@ -136,17 +136,21 @@ namespace QLLocal
         }
 
         // ---------------------------------------------------------------- host config
-        public void WriteHostConfig()
+        public void WriteHostConfig(bool nullSubsystem = false)
         {
             var cfg = Path.Combine(HostUserDir, @"Saved\Config\WindowsNoEditor");
             Directory.CreateDirectory(cfg);
             // start on the server lobby as a listen server; Steam on its own query port (the
             // client binds 27015); higher net rates (the stock 30 KB/s makes replication crawl)
+            string online = nullSubsystem
+                ? "[OnlineSubsystem]\r\nDefaultPlatformService=Null\r\n\r\n" +
+                  "[/Script/Engine.GameEngine]\r\n+NetDriverDefinitions=(DefName=\"GameNetDriver\",DriverClassName=\"OnlineSubsystemUtils.IpNetDriver\",DriverClassNameFallback=\"OnlineSubsystemUtils.IpNetDriver\")\r\n\r\n" +
+                  "[OnlineSubsystemSteam]\r\nbEnabled=false\r\n\r\n"
+                : "[OnlineSubsystemSteam]\r\nGameServerQueryPort=27016\r\n\r\n";
             File.WriteAllText(Path.Combine(cfg, "Engine.ini"),
                 "[/Script/EngineSettings.GameMapsSettings]\r\n" +
                 "GameDefaultMap=/Game/MainMenu/ServerLobby.ServerLobby\r\n" +
-                "LocalMapOptions=?listen\r\n\r\n" +
-                "[OnlineSubsystemSteam]\r\nGameServerQueryPort=27016\r\n\r\n" +
+                "LocalMapOptions=?listen\r\n\r\n" + online +
                 "[/Script/OnlineSubsystemUtils.IpNetDriver]\r\nMaxClientRate=1000000\r\nMaxInternetClientRate=1000000\r\n\r\n" +
                 "[/Script/Engine.Player]\r\nConfiguredInternetSpeed=1000000\r\nConfiguredLanSpeed=1000000\r\n",
                 Encoding.ASCII);
@@ -202,7 +206,7 @@ namespace QLLocal
             catch { return false; }
         }
 
-        Process StartHostOnce(int backendPort, bool bots, bool interactive, Func<bool> cancelled)
+        Process StartHostOnce(int backendPort, bool bots, bool interactive, bool nullSubsystem, Func<bool> cancelled)
         {
             foreach (var f in new[] { HostLog, Path.Combine(HostUserDir, "qlhost.log") })
                 try { if (File.Exists(f)) File.Delete(f); } catch { }
@@ -213,9 +217,12 @@ namespace QLLocal
                 WorkingDirectory = BinDir,
                 UseShellExecute = false,
             };
-            // the Steam API needs the app id when the exe isn't started by Steam
-            psi.EnvironmentVariables["SteamAppId"] = AppId;
-            psi.EnvironmentVariables["SteamGameId"] = AppId;
+            // Standard local mode sets the Steam app id; experimental LAN host mode uses Null/IP.
+            if (!nullSubsystem)
+            {
+                psi.EnvironmentVariables["SteamAppId"] = AppId;
+                psi.EnvironmentVariables["SteamGameId"] = AppId;
+            }
             if (interactive) psi.EnvironmentVariables["QLLOCAL_INTERACTIVE_HOST"] = "1";
             var p = Process.Start(psi);
             // qlhost.dll right away: silences the EAC message box, hides the window, mutes the
@@ -243,7 +250,7 @@ namespace QLLocal
             return p.HasExited ? null : p;
         }
 
-        public Process StartHost(int backendPort, bool bots, bool interactive, Func<bool> cancelled)
+        public Process StartHost(int backendPort, bool bots, bool interactive, bool nullSubsystem, Func<bool> cancelled)
         {
             KillHosts();
             Directory.CreateDirectory(HostUserDir);
@@ -254,7 +261,7 @@ namespace QLLocal
                 log(attempt == 1 ? Lang.T(interactive ? "Starting the playable LAN host (up to 30 s)..." : bots ? "Starting the server with bots (up to 30 s)..." : "Starting the local server (up to 30 s)...",
                                                   interactive ? "Запускаю игровой LAN-хост (до 30 с)..." : bots ? "Запускаю сервер с ботами (до 30 с)..." : "Запускаю локальный сервер (до 30 с)...")
                                  : Lang.T("The server crashed while starting, attempt ", "Сервер упал при старте, попытка ") + attempt + "...");
-                var p = StartHostOnce(backendPort, bots, interactive, cancelled);
+                var p = StartHostOnce(backendPort, bots, interactive, nullSubsystem, cancelled);
                 if (p != null) return p;
                 KillHosts();
             }
@@ -271,8 +278,7 @@ namespace QLLocal
                 Directory.CreateDirectory(cfg);
                 File.WriteAllText(Path.Combine(cfg, "Engine.ini"),
                     "[OnlineSubsystem]\r\nDefaultPlatformService=Null\r\n\r\n" +
-                    "[/Script/Engine.GameEngine]\r\n!NetDriverDefinitions=ClearArray\r\n" +
-                    "+NetDriverDefinitions=(DefName=\"GameNetDriver\",DriverClassName=\"OnlineSubsystemUtils.IpNetDriver\")\r\n\r\n" +
+                    "[/Script/Engine.GameEngine]\r\n+NetDriverDefinitions=(DefName=\"GameNetDriver\",DriverClassName=\"OnlineSubsystemUtils.IpNetDriver\",DriverClassNameFallback=\"OnlineSubsystemUtils.IpNetDriver\")\r\n\r\n" +
                     "[OnlineSubsystemSteam]\r\nbEnabled=false\r\n",
                     Encoding.ASCII);
             }

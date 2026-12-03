@@ -23,6 +23,7 @@ namespace QLLocal
         Dictionary<string, object> save;
         Dictionary<string, object> catalog;
         string userName = "Player";
+        public string CustomUserName = "";
         readonly Dictionary<string, int> tickets = new Dictionary<string, int>();
         public int Port { get; private set; }
         // Address advertised to game clients by matchmaking-poll. In LAN join mode,
@@ -161,7 +162,7 @@ namespace QLLocal
             {
                 case "login-steam":
                     {
-                        var n = Str(b, "userName");
+                        var n = string.IsNullOrWhiteSpace(CustomUserName) ? Str(b, "userName") : CustomUserName.Trim();
                         if (!string.IsNullOrEmpty(n)) userName = n;
                         var d = PlayerData();
                         d["isf2pactive"] = true; d["accessstatus"] = 2; d["oldaccessstatus"] = 2; d["hasnewaccessstatus"] = false;

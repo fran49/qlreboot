@@ -30,11 +30,13 @@ The map and the number of rounds can be changed in the launcher while you play: 
 change applies from the next match.
 
 EXPERIMENTAL LAN TEST
-The source build adds "Host a LAN match" and "Join a LAN match" modes. The host plays in
-the visible listen-server window. A second PC starts Join and enters the host PC's private
-IPv4 address. Both PCs must be on the same LAN or VPN, and the host may need to allow UDP
-port 7777 through Windows Firewall. This path is experimental and has not been verified
-with two real PCs; use it for LAN/VPN tests only, not as a public Internet service.
+The source build adds "Host a LAN match" and "Join a LAN match" modes. Both roles request
+Unreal's Null online subsystem and IP net driver; the host plays in the visible listen-server
+window. A second PC starts Join and enters the host PC's private IPv4 address. Both PCs must
+be on the same LAN or VPN, and the host may need to allow UDP port 7777 through Windows
+Firewall. This path is experimental and has not been verified with two real PCs. The joining
+client still starts through the normal game/Easy Anti-Cheat launcher; this does not disable
+EAC, and the Null setting alone does not prove that all Steam components are unused.
 
 EXPERIMENTAL NO-STEAM DIAGNOSTIC
 Close Steam and choose "Probe without Steam (experimental)". It uses a separate profile at
@@ -105,3 +107,13 @@ QUANTUM LEAGUE — ЛОКАЛЬНЫЙ СЕРВЕР С БОТАМИ
 Боты — это Lua-скрипт ue4ss\Mods\QLBot\Scripts\bot.lua. Скопируйте рядом user.example.lua
 в user.lua и меняйте настройки или добавляйте свою логику: файл подхватывается сразу после
 сохранения, даже во время матча. Документация — docs/BOT_SCRIPTING.md в репозитории.
+
+EXPERIMENTAL NO-STEAM DIAGNOSTIC
+Close Steam and choose "Probe without Steam (experimental)". It uses a separate profile at
+%LOCALAPPDATA%\QLLocalSteamlessTest with Unreal's Null/IP settings. The launcher does not
+start Steam, but the game's/EAC's own startup may still start or require it. This only checks
+whether the client can start and reach the local backend; it does not host a playable match.
+
+CUSTOM PLAYER NAME
+The Player name field controls the display name returned by the local fake backend. Steam's
+platform identity remains a separate part of the game client.
