@@ -269,7 +269,7 @@ namespace QLLocal
         }
 
         // ---------------------------------------------------------------- client
-        public void StartClient(int backendPort, bool nullSubsystem = false, string localUserName = null)
+        public void StartClient(int backendPort, bool nullSubsystem = false, string localUserName = null, string directHost = null)
         {
             string userDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "QLLocalSteamlessTest");
             if (nullSubsystem)
@@ -289,7 +289,10 @@ namespace QLLocal
                 Arguments = "-BackendURL=http://127.0.0.1:" + backendPort +
                             (nullSubsystem ? " -UserDir=" + Quote(userDir + "\\") +
                                 " -AUTH_LOGIN=" + Quote(string.IsNullOrWhiteSpace(localUserName) ? "QLPlayer" : localUserName.Trim()) +
-                                " -AUTH_PASSWORD=ql-local" : ""),
+                                " -AUTH_PASSWORD=ql-local" : "") +
+                            (!string.IsNullOrWhiteSpace(directHost)
+                                ? " -ExecCmds=" + Quote("open " + directHost.Trim() + ":7777")
+                                : ""),
                 WorkingDirectory = GameDir,
                 UseShellExecute = false,
             };

@@ -43,6 +43,7 @@ namespace QLLocal
         readonly TextBox hostIp = new TextBox { Width = 170 };
         readonly TextBox customName = new TextBox { Width = 235 };
         readonly ComboBox map = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
+        readonly ComboBox matchType = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
         readonly NumericUpDown points = new NumericUpDown { Minimum = 1, Maximum = 5, Value = 1, Width = 60 };
         readonly CheckBox bots = new CheckBox { Checked = true, AutoSize = true };
         readonly Button play = new Button { Width = 160, Height = 36 };
@@ -53,6 +54,7 @@ namespace QLLocal
         readonly Label modeLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
         readonly Label customNameLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
         readonly Label hostIpLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
+        readonly Label matchTypeLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
         readonly Label hint = new Label { AutoSize = true, ForeColor = Color.DimGray };
         readonly Label gameLabel = new Label { AutoSize = true, ForeColor = Color.DimGray };
         Game game;
@@ -83,14 +85,16 @@ namespace QLLocal
             top.Controls.Add(map, 1, 2);
             top.Controls.Add(pointsLabel, 2, 2);
             top.Controls.Add(points, 3, 2);
-            top.Controls.Add(bots, 1, 3);
-            top.Controls.Add(customNameLabel, 0, 4);
-            top.Controls.Add(customName, 1, 4);
-            top.Controls.Add(hostIpLabel, 0, 5);
-            top.Controls.Add(hostIp, 1, 5);
-            top.Controls.Add(hint, 1, 6);
+            top.Controls.Add(matchTypeLabel, 0, 3);
+            top.Controls.Add(matchType, 1, 3);
+            top.Controls.Add(bots, 1, 4);
+            top.Controls.Add(customNameLabel, 0, 5);
+            top.Controls.Add(customName, 1, 5);
+            top.Controls.Add(hostIpLabel, 0, 6);
+            top.Controls.Add(hostIp, 1, 6);
+            top.Controls.Add(hint, 1, 7);
             top.SetColumnSpan(hint, 3);
-            top.Controls.Add(gameLabel, 1, 7);
+            top.Controls.Add(gameLabel, 1, 8);
             top.SetColumnSpan(gameLabel, 3);
 
             var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 52, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(10, 6, 10, 6) };
@@ -117,6 +121,12 @@ namespace QLLocal
             // match.ini is read by the host before every match: changes apply to the next one
             map.SelectedIndexChanged += (s, e) => OnSettingsChanged();
             points.ValueChanged += (s, e) => OnSettingsChanged();
+            matchType.SelectedIndexChanged += (s, e) =>
+            {
+                if (loading || matchType.SelectedIndex < 0) return;
+                WriteSetting("matchType", matchType.SelectedIndex.ToString());
+                SaveQueueMode();
+            };
             lang.SelectedIndexChanged += (s, e) =>
             {
                 Lang.Ru = lang.SelectedIndex == 1;
@@ -141,8 +151,14 @@ namespace QLLocal
             mode.Items.Add(Lang.T("Join LAN (Null/IP, experimental)", "Войти в LAN (Null/IP, эксперимент)"));
             mode.Items.Add(Lang.T("Probe without Steam (experimental)", "Проверка без Steam (эксперимент)"));
             mode.SelectedIndex = Math.Min(selectedMode, mode.Items.Count - 1);
+            int selectedMatchType = Math.Max(0, matchType.SelectedIndex);
+            matchType.Items.Clear();
+            matchType.Items.Add(Lang.T("Casual 1v1", "Обычная 1 на 1"));
+            matchType.Items.Add(Lang.T("Casual 2v2", "Обычная 2 на 2"));
+            matchType.SelectedIndex = Math.Min(selectedMatchType, matchType.Items.Count - 1);
             mapLabel.Text = Lang.T("Map:", "Карта:");
             pointsLabel.Text = Lang.T("Rounds to win:", "Раундов до победы:");
+            matchTypeLabel.Text = Lang.T("Match type:", "Тип матча:");
             bots.Text = Lang.T("Bots", "Боты");
             modeLabel.Text = Lang.T("Play mode:", "Режим игры:");
             customNameLabel.Text = Lang.T("Player name:", "Имя игрока:");
@@ -163,15 +179,16 @@ namespace QLLocal
             bool joining = selected == 2;
             bool matchSettings = selected == 0 || selected == 1;
             mapLabel.Visible = map.Visible = pointsLabel.Visible = points.Visible = matchSettings;
+            matchTypeLabel.Visible = matchType.Visible = selected == 1;
             bots.Visible = selected == 0;
             hostIpLabel.Visible = hostIp.Visible = joining;
             customNameLabel.Visible = customName.Visible = true;
             hint.Text = selected == 1
-                ? Lang.T("This PC becomes the playable host. Give your friend this PC's LAN IPv4 address; they choose Join and enter it.",
-                         "Este PC será el anfitrión jugable. Comparte su IPv4 local; tu amigo elige «Unirse» e introduce esa dirección.")
+                    ? Lang.T("This PC hosts the selected mode/map. Give your friend this PC's LAN IPv4; Join attempts a direct connection.",
+                             "Este PC aloja el modo y mapa elegidos. Comparte su IPv4; «Unirse» intentará conexión directa.")
                 : joining
-                    ? Lang.T("Enter the host's IPv4 and choose a player name. Uses a local identity and Null/IP; EAC may still start or require Steam.",
-                             "Introduce la IPv4 del anfitrión y elige un nombre. Usa identidad local y Null/IP; EAC aún podría iniciar o exigir Steam.")
+                    ? Lang.T("Enter the host IPv4 and player name. The launcher will try opening the host directly; this may not bypass the Steam loading screen.",
+                             "Introduce la IPv4 del anfitrión y tu nombre. El launcher intentará abrir el host directamente; puede que no evite la pantalla de Steam.")
                     : selected == 3
                         ? Lang.T("Diagnostic only: uses an isolated Unreal Null/IP profile and does not start Steam itself. The game or EAC may still require Steam.",
                                  "Solo diagnóstico: usa un perfil aislado Null/IP de Unreal y no inicia Steam por su cuenta. El juego o EAC aún podrían exigir Steam.")
@@ -197,10 +214,13 @@ namespace QLLocal
             lang.SelectedIndex = Lang.Ru ? 1 : 0;
             int savedMode;
             savedMode = settings.TryGetValue("mode", out l) && int.TryParse(l, out savedMode) ? Math.Max(0, Math.Min(3, savedMode)) : 0;
+            int savedMatchType;
+            savedMatchType = settings.TryGetValue("matchType", out l) && int.TryParse(l, out savedMatchType) ? Math.Max(0, Math.Min(1, savedMatchType)) : 0;
             if (settings.TryGetValue("lanHost", out l)) hostIp.Text = l;
             if (settings.TryGetValue("playerName", out l)) customName.Text = CleanPlayerName(l);
             ApplyTexts();
             mode.SelectedIndex = savedMode;
+            matchType.SelectedIndex = savedMatchType;
             LoadMatchIni();
             loading = false;
 
@@ -312,6 +332,12 @@ namespace QLLocal
             File.WriteAllLines(MatchIni, lines);
         }
 
+        void SaveQueueMode()
+        {
+            try { File.WriteAllText(Path.Combine(root, "ql_queue.txt"), matchType.SelectedIndex == 1 ? "Party2v2" : "Single"); }
+            catch (Exception ex) { Log(Lang.T("Could not save match type: ", "Не удалось сохранить тип матча: ") + ex.Message); }
+        }
+
         void OnSettingsChanged()
         {
             if (loading) return;
@@ -351,6 +377,8 @@ namespace QLLocal
             bool hostLan = selectedMode == 1;
             bool joinLan = selectedMode == 2;
             bool noSteamProbe = selectedMode == 3;
+            string queueMode = matchType.SelectedIndex == 1 ? "Party2v2" : "Single";
+            if (hostLan) SaveQueueMode();
             if ((joinLan || noSteamProbe) && Game.SteamRunning())
             {
                 MessageBox.Show(this, Lang.T("Close Steam completely before this experimental Null/IP launch.", "Cierra Steam completamente antes de este inicio experimental Null/IP."),
@@ -367,12 +395,12 @@ namespace QLLocal
             cancel = false;
             bots.Enabled = false;
             mode.Enabled = hostIp.Enabled = customName.Enabled = false;
-            worker = new Thread(() => Run(withBots, hostLan, joinLan, noSteamProbe, targetHost, displayName)) { IsBackground = true };
+            worker = new Thread(() => Run(withBots, hostLan, joinLan, noSteamProbe, targetHost, displayName, queueMode)) { IsBackground = true };
             worker.Start();
             play.Text = Lang.T("Stop server", "Остановить сервер");
         }
 
-        void Run(bool withBots, bool hostLan, bool joinLan, bool noSteamProbe, string targetHost, string displayName)
+        void Run(bool withBots, bool hostLan, bool joinLan, bool noSteamProbe, string targetHost, string displayName, string queueMode)
         {
             bool startedHost = false;
             try
@@ -403,7 +431,7 @@ namespace QLLocal
                     else
                         Log(Lang.T("Join target set to ", "Destino de unión configurado: ") + targetHost + ":7777. " +
                             Lang.T("This is not a connection confirmation.", "Esto no confirma que exista conexión."));
-                    if (!Game.ClientRunning()) game.StartClient(backend.Port, joinLan || noSteamProbe, displayName);
+                    if (!Game.ClientRunning()) game.StartClient(backend.Port, joinLan || noSteamProbe, displayName, joinLan ? targetHost : null);
                     bool steamStartedByBootstrap = false;
                     for (int i = 0; i < 180 && !Game.ClientRunning() && !cancel; i++)
                     {
@@ -418,13 +446,17 @@ namespace QLLocal
                     if (nullIpAttempt && !steamStartedByBootstrap && Game.SteamRunning())
                         Log(Lang.T("Steam was started by the game/EAC bootstrap; this run is not a Steam-free result.",
                                    "El arranque del juego/EAC inició Steam; esta ejecución no cuenta como resultado sin Steam."));
-                    if (Game.ClientRunning()) Log(Lang.T("Game started. In the game, press Play and choose casual 1v1/2v2 to request a match.", "El juego se inició. Dentro, pulsa «Jugar» y elige una partida casual 1v1/2v2 para buscar."));
+                    if (Game.ClientRunning()) Log(joinLan
+                        ? Lang.T("Game started with a direct-connect attempt to ", "El juego se inició con un intento de conexión directa a ") + targetHost + ":7777. " +
+                            Lang.T("Check the game log for the result.", "Revisa el registro del juego para ver el resultado.")
+                        : Lang.T("Game started. In the game, press Play and choose casual 1v1/2v2 to request a match.", "El juego se inició. Dentro, pulsa «Jugar» y elige una partida casual 1v1/2v2 para buscar."));
                     else if (!cancel) Log(Lang.T("The game did not start within 3 minutes (check Steam and EasyAntiCheat).", "El juego no se inició en 3 minutos (revisa Steam y EasyAntiCheat)."));
                     while (Game.ClientRunning() && !cancel) Thread.Sleep(2000);
                     return;
                 }
                 game.EnsureHostExe();
                 game.WriteHostConfig(hostLan);
+                if (hostLan) File.WriteAllText(Path.Combine(root, "ql_queue.txt"), queueMode);
                 bool clientWasRunning = Game.ClientRunning();
                 if (clientWasRunning)
                     Log(Lang.T("The game is already running — once the server is ready, just press Play in it again.",
