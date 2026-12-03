@@ -138,7 +138,7 @@ namespace QLLocal
             mode.Items.Clear();
             mode.Items.Add(Lang.T("Solo (bots on this PC)", "Одиночная игра (боты на этом ПК)"));
             mode.Items.Add(Lang.T("Host a LAN match", "Создать игру по локальной сети"));
-            mode.Items.Add(Lang.T("Join a LAN match", "Присоединиться к игре по локальной сети"));
+            mode.Items.Add(Lang.T("Join LAN (Null/IP, experimental)", "Войти в LAN (Null/IP, эксперимент)"));
             mode.Items.Add(Lang.T("Probe without Steam (experimental)", "Проверка без Steam (эксперимент)"));
             mode.SelectedIndex = Math.Min(selectedMode, mode.Items.Count - 1);
             mapLabel.Text = Lang.T("Map:", "Карта:");
@@ -170,8 +170,8 @@ namespace QLLocal
                 ? Lang.T("This PC becomes the playable host. Give your friend this PC's LAN IPv4 address; they choose Join and enter it.",
                          "Este PC será el anfitrión jugable. Comparte su IPv4 local; tu amigo elige «Unirse» e introduce esa dirección.")
                 : joining
-                    ? Lang.T("Enter the host's private IPv4 address, then press Play. Both players must be on the same LAN or VPN.",
-                             "Introduce la IPv4 privada del anfitrión y pulsa «Jugar». Ambos deben estar en la misma LAN o VPN.")
+                    ? Lang.T("Enter the host's IPv4 and choose a player name. Uses a local identity and Null/IP; EAC may still start or require Steam.",
+                             "Introduce la IPv4 del anfitrión y elige un nombre. Usa identidad local y Null/IP; EAC aún podría iniciar o exigir Steam.")
                     : selected == 3
                         ? Lang.T("Diagnostic only: uses an isolated Unreal Null/IP profile and does not start Steam itself. The game or EAC may still require Steam.",
                                  "Solo diagnóstico: usa un perfil aislado Null/IP de Unreal y no inicia Steam por su cuenta. El juego o EAC aún podrían exigir Steam.")
@@ -351,9 +351,9 @@ namespace QLLocal
             bool hostLan = selectedMode == 1;
             bool joinLan = selectedMode == 2;
             bool noSteamProbe = selectedMode == 3;
-            if (noSteamProbe && Game.SteamRunning())
+            if ((joinLan || noSteamProbe) && Game.SteamRunning())
             {
-                MessageBox.Show(this, Lang.T("Close the Steam client completely before running this diagnostic.", "Cierra completamente el cliente Steam antes de ejecutar este diagnóstico."),
+                MessageBox.Show(this, Lang.T("Close Steam completely before this experimental Null/IP launch.", "Cierra Steam completamente antes de este inicio experimental Null/IP."),
                                 Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -377,7 +377,7 @@ namespace QLLocal
             bool startedHost = false;
             try
             {
-                if (!noSteamProbe && !hostLan && !Game.SteamRunning())
+                if (!noSteamProbe && !hostLan && !joinLan && !Game.SteamRunning())
                 {
                     Log(Lang.T("Steam is not running — starting it...", "Steam не запущен — запускаю..."));
                     try { Process.Start("steam://open/main"); } catch { }
@@ -394,6 +394,7 @@ namespace QLLocal
                 }
                 backend.CustomUserName = displayName;
                 backend.GameHost = joinLan ? targetHost : "127.0.0.1";
+                bool nullIpAttempt = joinLan || noSteamProbe;
                 if (joinLan || noSteamProbe)
                 {
                     if (noSteamProbe)
@@ -405,7 +406,7 @@ namespace QLLocal
                     bool steamStartedByBootstrap = false;
                     for (int i = 0; i < 180 && !Game.ClientRunning() && !cancel; i++)
                     {
-                        if (noSteamProbe && !steamStartedByBootstrap && Game.SteamRunning())
+                        if (nullIpAttempt && !steamStartedByBootstrap && Game.SteamRunning())
                         {
                             steamStartedByBootstrap = true;
                             Log(Lang.T("Steam was started by the game/EAC bootstrap; this run is not a Steam-free result.",
@@ -413,7 +414,7 @@ namespace QLLocal
                         }
                         Thread.Sleep(1000);
                     }
-                    if (noSteamProbe && !steamStartedByBootstrap && Game.SteamRunning())
+                    if (nullIpAttempt && !steamStartedByBootstrap && Game.SteamRunning())
                         Log(Lang.T("Steam was started by the game/EAC bootstrap; this run is not a Steam-free result.",
                                    "El arranque del juego/EAC inició Steam; esta ejecución no cuenta como resultado sin Steam."));
                     if (Game.ClientRunning()) Log(Lang.T("Game started. The matchmaking response points to the LAN host.", "Juego iniciado. El matchmaking apunta al anfitrión de la LAN."));

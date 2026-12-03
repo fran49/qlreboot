@@ -43,8 +43,10 @@ The source build also has two experimental roles for a first two-player LAN test
 * **Join a LAN match** starts the normal game client with a local fake backend that advertises
   the host's private IPv4 address. Enter the host PC's LAN/VPN IPv4 address.
 
-Both PCs need the same game build and their own Steam sessions. Start the host first, then join
-from a second PC on the same LAN or virtual LAN. Allow the host process through Windows Firewall
+Both PCs need the same game build. Start the host first, then join from a second PC on the same
+LAN or virtual LAN. Join LAN uses the chosen local display name and Null/IP profile, and does not
+auto-start Steam. The normal EAC launcher still runs and may start or require Steam; this is an
+experimental attempt, not a verified Steam-free client. Allow the host process through Windows Firewall
 for UDP game traffic (default port 7777). This is a prototype path: it has not yet been validated
 with two real PCs, and authentication/session behavior may require further work. It is intended
 for LAN/VPN testing, not public Internet matchmaking.
