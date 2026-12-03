@@ -144,7 +144,12 @@ namespace QLLocal
             // client binds 27015); higher net rates (the stock 30 KB/s makes replication crawl)
             string online = nullSubsystem
                 ? "[OnlineSubsystem]\r\nDefaultPlatformService=Null\r\n\r\n" +
-                  "[/Script/Engine.GameEngine]\r\n+NetDriverDefinitions=(DefName=\"GameNetDriver\",DriverClassName=\"OnlineSubsystemUtils.IpNetDriver\",DriverClassNameFallback=\"OnlineSubsystemUtils.IpNetDriver\")\r\n\r\n" +
+                  "[/Script/Engine.Engine]\r\n!NetDriverDefinitions=ClearArray\r\n" +
+                  "+NetDriverDefinitions=(DefName=\"GameNetDriver\",DriverClassName=\"OnlineSubsystemUtils.IpNetDriver\",DriverClassNameFallback=\"OnlineSubsystemUtils.IpNetDriver\")\r\n" +
+                  "+NetDriverDefinitions=(DefName=\"DemoNetDriver\",DriverClassName=\"/Script/Engine.DemoNetDriver\",DriverClassNameFallback=\"/Script/Engine.DemoNetDriver\")\r\n\r\n" +
+                  "[/Script/Engine.GameEngine]\r\n!NetDriverDefinitions=ClearArray\r\n" +
+                  "+NetDriverDefinitions=(DefName=\"GameNetDriver\",DriverClassName=\"OnlineSubsystemUtils.IpNetDriver\",DriverClassNameFallback=\"OnlineSubsystemUtils.IpNetDriver\")\r\n" +
+                  "+NetDriverDefinitions=(DefName=\"DemoNetDriver\",DriverClassName=\"/Script/Engine.DemoNetDriver\",DriverClassNameFallback=\"/Script/Engine.DemoNetDriver\")\r\n\r\n" +
                   "[OnlineSubsystemSteam]\r\nbEnabled=false\r\n\r\n"
                 : "[OnlineSubsystemSteam]\r\nGameServerQueryPort=27016\r\n\r\n";
             File.WriteAllText(Path.Combine(cfg, "Engine.ini"),
@@ -166,6 +171,73 @@ namespace QLLocal
         [DllImport("kernel32")] static extern uint WaitForSingleObject(IntPtr h, uint ms);
         [DllImport("kernel32")] static extern bool CloseHandle(IntPtr h);
         [DllImport("user32")] static extern bool ShowWindow(IntPtr h, int cmd);
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hWnd);
+        [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint count, INPUT[] inputs, int size);
+        [StructLayout(LayoutKind.Sequential)] struct KEYBDINPUT
+        {
+            public ushort wVk, wScan;
+            public uint dwFlags, time;
+            public IntPtr dwExtraInfo;
+        }
+        [StructLayout(LayoutKind.Explicit)] struct INPUTUNION { [FieldOffset(0)] public KEYBDINPUT ki; }
+        [StructLayout(LayoutKind.Sequential)] struct INPUT { public uint type; public INPUTUNION U; }
+        const uint INPUT_KEYBOARD = 1, KEYEVENTF_KEYUP = 2, KEYEVENTF_UNICODE = 4;
+
+        static void Key(ushort vk)
+        {
+            var pair = new INPUT[2];
+            pair[0].type = pair[1].type = INPUT_KEYBOARD;
+            pair[0].U.ki.wVk = pair[1].U.ki.wVk = vk;
+            pair[1].U.ki.dwFlags = KEYEVENTF_KEYUP;
+            SendInput(2, pair, Marshal.SizeOf(typeof(INPUT)));
+        }
+
+        static void TypeConsoleText(string value)
+        {
+            foreach (char c in value)
+            {
+                var pair = new INPUT[2];
+                pair[0].type = pair[1].type = INPUT_KEYBOARD;
+                pair[0].U.ki.wScan = pair[1].U.ki.wScan = c;
+                pair[0].U.ki.dwFlags = KEYEVENTF_UNICODE;
+                pair[1].U.ki.dwFlags = KEYEVENTF_UNICODE | KEYEVENTF_KEYUP;
+                SendInput(2, pair, Marshal.SizeOf(typeof(INPUT)));
+            }
+        }
+
+        void JoinThroughGameConsole(string host, string userDir)
+        {
+            string gameLog = Path.Combine(userDir, "TimeWatch.log");
+            log(Lang.T("Waiting for the main menu before enabling the Unreal console...", "Esperando el menú principal para activar la consola de Unreal..."));
+            Process client = null;
+            DateTime deadline = DateTime.Now.AddSeconds(90);
+            while (DateTime.Now < deadline)
+            {
+                foreach (var p in Process.GetProcessesByName(ClientExeName))
+                {
+                    try { p.Refresh(); if (!p.HasExited && p.MainWindowHandle != IntPtr.Zero) { client = p; break; } }
+                    catch { }
+                }
+                if (client != null && LogHas(gameLog, "Browse: /Game/MainMenu/MainMenu")) break;
+                Thread.Sleep(500);
+            }
+            if (client == null || client.HasExited || !LogHas(gameLog, "Browse: /Game/MainMenu/MainMenu"))
+                throw new Exception(Lang.T("The game did not reach its main menu; check TimeWatch.log.", "El juego no llegó al menú principal; revisa TimeWatch.log."));
+
+            log(Lang.T("Loading the enabled UE4SS console mod...", "Cargando el mod de consola UE4SS habilitado..."));
+            Inject(client.Id, Path.Combine(root, @"ue4ss\UE4SS.dll"));
+            Thread.Sleep(2500);
+            client.Refresh();
+            if (client.HasExited) throw new Exception(Lang.T("The game closed while the console mod was loading (possibly rejected by EAC). EAC was not disabled.", "El juego se cerró al cargar el mod de consola (posiblemente rechazado por EAC). EAC no se desactivó."));
+            ShowWindow(client.MainWindowHandle, 9);
+            SetForegroundWindow(client.MainWindowHandle);
+            Thread.Sleep(700);
+            Key(0x79);                         // F10: ConsoleEnablerMod's layout-independent console key
+            Thread.Sleep(400);
+            TypeConsoleText("open " + host + ":7777");
+            Key(0x0D);                         // Enter
+            log(Lang.T("Sent `open " + host + ":7777` through the game console. Check TimeWatch.log for the travel result.", "Se envió `open " + host + ":7777` por la consola. Revisa TimeWatch.log para ver el resultado."));
+        }
 
         static void Inject(int pid, string dll)
         {
@@ -272,6 +344,9 @@ namespace QLLocal
         public void StartClient(int backendPort, bool nullSubsystem = false, string localUserName = null, string directHost = null)
         {
             string userDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "QLLocalSteamlessTest");
+            Directory.CreateDirectory(userDir);
+            string clientLog = Path.Combine(userDir, "TimeWatch.log");
+            try { if (File.Exists(clientLog)) File.Copy(clientLog, Path.Combine(userDir, "TimeWatch-prev.log"), true); } catch { }
             if (nullSubsystem)
             {
                 string cfg = Path.Combine(userDir, @"Saved\Config\WindowsNoEditor");
@@ -279,7 +354,12 @@ namespace QLLocal
                 File.WriteAllText(Path.Combine(cfg, "Engine.ini"),
                     "[OnlineSubsystem]\r\nDefaultPlatformService=Null\r\n\r\n" +
                     "[OnlineSubsystemNull]\r\nbAutoLoginAtStartup=true\r\nbRequireLoginCredentials=true\r\nbOnlineRequiresSecondLogin=false\r\nbForceStableNullId=true\r\n\r\n" +
-                    "[/Script/Engine.GameEngine]\r\n+NetDriverDefinitions=(DefName=\"GameNetDriver\",DriverClassName=\"OnlineSubsystemUtils.IpNetDriver\",DriverClassNameFallback=\"OnlineSubsystemUtils.IpNetDriver\")\r\n\r\n" +
+                    "[/Script/Engine.Engine]\r\n!NetDriverDefinitions=ClearArray\r\n" +
+                    "+NetDriverDefinitions=(DefName=\"GameNetDriver\",DriverClassName=\"OnlineSubsystemUtils.IpNetDriver\",DriverClassNameFallback=\"OnlineSubsystemUtils.IpNetDriver\")\r\n" +
+                    "+NetDriverDefinitions=(DefName=\"DemoNetDriver\",DriverClassName=\"/Script/Engine.DemoNetDriver\",DriverClassNameFallback=\"/Script/Engine.DemoNetDriver\")\r\n\r\n" +
+                    "[/Script/Engine.GameEngine]\r\n!NetDriverDefinitions=ClearArray\r\n" +
+                    "+NetDriverDefinitions=(DefName=\"GameNetDriver\",DriverClassName=\"OnlineSubsystemUtils.IpNetDriver\",DriverClassNameFallback=\"OnlineSubsystemUtils.IpNetDriver\")\r\n" +
+                    "+NetDriverDefinitions=(DefName=\"DemoNetDriver\",DriverClassName=\"/Script/Engine.DemoNetDriver\",DriverClassNameFallback=\"/Script/Engine.DemoNetDriver\")\r\n\r\n" +
                     "[OnlineSubsystemSteam]\r\nbEnabled=false\r\n",
                     Encoding.ASCII);
             }
@@ -287,12 +367,11 @@ namespace QLLocal
             var psi = new ProcessStartInfo(Path.Combine(GameDir, "Launch_Game.exe"))
             {
                 Arguments = "-BackendURL=http://127.0.0.1:" + backendPort +
+                            " -abslog=" + Quote(clientLog) +
                             (nullSubsystem ? " -UserDir=" + Quote(userDir + "\\") +
                                 " -AUTH_LOGIN=" + Quote(string.IsNullOrWhiteSpace(localUserName) ? "QLPlayer" : localUserName.Trim()) +
                                 " -AUTH_PASSWORD=ql-local" : "") +
-                            (!string.IsNullOrWhiteSpace(directHost)
-                                ? " -ExecCmds=" + Quote("open " + directHost.Trim() + ":7777")
-                                : ""),
+                            "",
                 WorkingDirectory = GameDir,
                 UseShellExecute = false,
             };
@@ -302,6 +381,7 @@ namespace QLLocal
                 psi.EnvironmentVariables["SteamGameId"] = AppId;
             }
             Process.Start(psi);
+            if (!string.IsNullOrWhiteSpace(directHost)) JoinThroughGameConsole(directHost.Trim(), userDir);
         }
 
         public static bool ClientRunning() { return Process.GetProcessesByName(ClientExeName).Length > 0; }

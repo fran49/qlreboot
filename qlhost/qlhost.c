@@ -98,9 +98,11 @@ static const ULONG_PTR RVA_SPAWN_AI  = VA(0x140881110);   /* ATimeWatchGameMode:
 typedef void (__fastcall *SpawnAI_t)(void *gm);
 #define AI_SPAWN_DELAY_MS 500
 static const BYTE AI_COUNT_ORIG[8] = { 0x44, 0x38, 0x60, 0x31, 0x41, 0x0F, 0x95, 0xC4 };
-#define HUMANS_2V2 2   /* the host's own player + the user */
-/* "all players ready" check before AI players are spawned (sub_1407A2C20):
- * `cmp r15d(required = 2*perTeam), esi(ready)` -> `cmp esi, 2`: the two humans are enough. */
+static BYTE g_aiUseJzOriginal[2];
+static int g_aiUseJzSaved;
+static int g_humans2v2 = 2;  /* two humans plus two AI by default; full LAN 2v2 sets this to 4 */
+/* "all players ready" check before AI players are spawned (sub_1407A2C20). The immediate is
+ * changed per match to the number of human players participating in the 2v2. */
 static const ULONG_PTR RVA_READY_CMP = VA(0x1407A2E74);
 /* SpawnAICharacters: `call SetAIIds(ai, ids)`; ids = {PlayerID, Team, TeamPlayer} */
 static const ULONG_PTR RVA_AI_IDS_CALL = VA(0x14088141B);
@@ -170,6 +172,9 @@ static void PickBotCharacters(void);
 static wchar_t g_projectDir[MAX_PATH];
 static int g_interactiveHost;
 static void *volatile g_pendingGm;
+static int g_pendingRequiredPlayers = 2;
+static int g_pendingLastPlayerCount = -1;
+static ULONGLONG g_pendingFullSince;
 static void *g_aiFromLobby;      /* 2v2: lobby game mode the match was started from */
 static BYTE *g_restoreMs; static BYTE g_restoreBytes[0x20];   /* level DefaultSettings to restore */
 static void *g_restoreFromLobby, *g_restoreGm; static ULONGLONG g_restoreSince;
@@ -198,6 +203,22 @@ static void qlog(const char *fmt, ...)
     fclose(f);
 }
 
+/* Host LAN mode can request a four-human 2v2 in match.ini. Keep ordinary/local 2v2
+ * behavior (two humans plus two AI) unless that explicit flag and Party2v2 queue are set. */
+static int WaitForFull2v2(void)
+{
+    wchar_t ini[MAX_PATH], qpath[MAX_PATH], queue[64] = L"";
+    swprintf_s(ini, MAX_PATH, L"%lsmatch.ini", g_projectDir);
+    swprintf_s(qpath, MAX_PATH, L"%lsql_queue.txt", g_projectDir);
+    if (!GetPrivateProfileIntW(L"match", L"wait_for_full_2v2", 0, ini)) return 0;
+    FILE *f;
+    if (_wfopen_s(&f, qpath, L"r") || !f) return 0;
+    if (!fgetws(queue, 64, f)) queue[0] = 0;
+    fclose(f);
+    _wcslwr_s(queue, 64);
+    return wcsstr(queue, L"2v2") != NULL || wcsstr(queue, L"double") != NULL;
+}
+
 /* rcx = AServerLobbyGameMode*, called from ControllerEnteredLobby once 2 players are in. */
 static void __fastcall OnEnoughPlayers(void *gm)
 {
@@ -205,7 +226,10 @@ static void __fastcall OnEnoughPlayers(void *gm)
     if (!g_pendingGm) {
         g_pendingSince = GetTickCount64();
         g_pendingGm = gm;
-        qlog("2 players in lobby (gm=%p), starting match in %d ms", gm, START_DELAY_MS);
+        g_pendingRequiredPlayers = WaitForFull2v2() ? 4 : 2;
+        g_pendingLastPlayerCount = -1;
+        g_pendingFullSince = 0;
+        qlog("lobby start queued (gm=%p), waiting for %d human players", gm, g_pendingRequiredPlayers);
     }
 }
 
@@ -383,32 +407,38 @@ static void StartConfiguredMatch(void *gm)
     BYTE saveGi[0x60], saveMs[0x20];
     memcpy(saveGi, gi + GI_EXPO_MODE, sizeof saveGi);   /* 0x3C0..0x41F */
     memcpy(saveMs, ms + MS_PER_TEAM, sizeof saveMs);    /* 0x20..0x3F */
-    /* The arena numbers the humans with this (Team = id / perTeam): it must be 1 so the user
-     * gets team 1. Museum Day ships with 2 -> user on the host's team, empty slot 1/0, host
-     * crash in the character intro (sub_1407672C0 on a null PlayerState). 2v2 gets 2 in the
-     * game state later, when the AI join. */
-    if (*(int *)(ms + MS_PER_TEAM) != 1) {
-        qlog("level PlayerCountPerTeam %d -> 1 for the travel", *(int *)(ms + MS_PER_TEAM));
-        *(int *)(ms + MS_PER_TEAM) = 1;
+    int fullTwoVTwo = doubles && GetPrivateProfileIntW(L"match", L"wait_for_full_2v2", 0, ini);
+    g_humans2v2 = fullTwoVTwo ? 4 : 2;
+    /* Keep 1v1 and bot-assisted doubles' known-safe travel layout. In full LAN doubles,
+     * all four human controllers are present, so initialize both team slots per side. */
+    int perTeamForTravel = fullTwoVTwo ? 2 : 1;
+    if (*(int *)(ms + MS_PER_TEAM) != perTeamForTravel) {
+        qlog("level PlayerCountPerTeam %d -> %d for the travel", *(int *)(ms + MS_PER_TEAM), perTeamForTravel);
+        *(int *)(ms + MS_PER_TEAM) = perTeamForTravel;
     }
+    { BYTE readyCmp[3] = { 0x83, 0xFE, (BYTE)g_humans2v2 }; WriteCode(g_base + RVA_READY_CMP, readyCmp, sizeof readyCmp); }
     if (points > 0) *(int *)(ms + MS_GOAL) = points;
     if (loop > 0) *(float *)(ms + MS_LOOP) = (float)loop;
     if (clones > 0) *(int *)(ms + MS_CLONES) = clones;
     if (doubles) {
-        /* fill the two free 2v2 slots with the game's own AI players (driven by QLBot) */
         BYTE *site = g_base + RVA_AI_COUNT;
         if (!memcmp(site, AI_COUNT_ORIG, 8) || (site[0] == 0x41 && site[1] == 0xBC)) {
-            BYTE code[8] = { 0x41, 0xBC, 4 - HUMANS_2V2, 0, 0, 0, 0x90, 0x90 };
-            WriteCode(site, code, 8);
-            static const BYTE nop2[2] = { 0x90, 0x90 };
-            WriteCode(g_base + RVA_AI_USE_JZ, nop2, 2);
-            /* bUseAICharacters stays off: with it the game spawns the AI itself on arena
-             * entry, with player ids that don't fit (3, 4); we spawn them 0.5 s later. */
-            g_aiFromLobby = gm;
-            g_aiCtrlN = 0;
-            g_aiGm = NULL;
-            g_aiSince = GetTickCount64();
-            qlog("2v2: %d AI players will join after the travel", 4 - HUMANS_2V2);
+            if (g_humans2v2 < 4) {
+                BYTE code[8] = { 0x41, 0xBC, (BYTE)(4 - g_humans2v2), 0, 0, 0, 0x90, 0x90 };
+                WriteCode(site, code, 8);
+                if (!g_aiUseJzSaved) { memcpy(g_aiUseJzOriginal, g_base + RVA_AI_USE_JZ, 2); g_aiUseJzSaved = 1; }
+                static const BYTE nop2[2] = { 0x90, 0x90 };
+                WriteCode(g_base + RVA_AI_USE_JZ, nop2, 2);
+                /* Spawn remaining AI 0.5 s later so ids stay within the game's expected slots. */
+                g_aiFromLobby = gm; g_aiCtrlN = 0; g_aiGm = NULL; g_aiSince = GetTickCount64();
+                qlog("2v2: %d AI players will join after the travel", 4 - g_humans2v2);
+            } else {
+                /* Four human players fill both teams; restore native AI logic and do not add bots. */
+                if (g_aiUseJzSaved) WriteCode(g_base + RVA_AI_USE_JZ, g_aiUseJzOriginal, 2);
+                WriteCode(site, AI_COUNT_ORIG, sizeof AI_COUNT_ORIG);
+                g_aiFromLobby = NULL; g_aiCtrlN = 0; g_aiGm = NULL;
+                qlog("2v2: waiting for four human players; AI fill disabled");
+            }
         } else {
             qlog("AI count site: unexpected bytes - no AI players");
         }
@@ -434,8 +464,8 @@ static void StartConfiguredMatch(void *gm)
     g_restoreMs = ms + MS_PER_TEAM;
     memcpy(g_restoreBytes, saveMs, sizeof g_restoreBytes);
     g_restoreFromLobby = gm; g_restoreGm = NULL;
-    /* (PlayerCountPerTeam stays 1 in the level settings so the arena puts the two humans
-     * on different teams; the game state gets 2 when the AI players join.) */
+    /* Bot-assisted doubles set GameState per-team to 2 when AI join; full-human doubles
+     * already travels with two slots per team. */
     FreeArray(&levels);
 }
 
@@ -541,7 +571,7 @@ static void *__fastcall HookPrefsCustomization(BYTE *ps, BYTE *out, void *a3, vo
     if (!ps || ps[240] != 3) return r;                 /* not the authority: unchanged */
     if (g_hostChar < 0) PickBotCharacters();
     const wchar_t *bot = NULL;
-    if (ps[856]) bot = BOT_CHARS[g_aiChar[(*(int *)(ps + 0x380) - HUMANS_2V2) & 1]];   /* AI, by PlayerInfo.ID */
+    if (ps[856]) bot = BOT_CHARS[g_aiChar[(*(int *)(ps + 0x380) - g_humans2v2) & 1]];   /* AI, by PlayerInfo.ID */
     else if (IsHostPs(ps)) bot = BOT_CHARS[g_hostChar];
     {
         static int nlog;
@@ -633,11 +663,11 @@ static void __fastcall OnTick(void *gm)
             }
             /* ATimeWatchGameMode::OnPlayerControllerReady counts ready controllers
              * (+1124) up to 2 * PlayerCountPerTeam; AI players never report: count them. */
-            *(int *)((BYTE *)gm + GM_READY_CONTROLLERS) += 4 - HUMANS_2V2;
-            qlog("  ready controllers += %d (AI)", 4 - HUMANS_2V2);
+            *(int *)((BYTE *)gm + GM_READY_CONTROLLERS) += 4 - g_humans2v2;
+            qlog("  ready controllers += %d (AI)", 4 - g_humans2v2);
             /* With the match settings applied (bUseAICharacters, 2 per team) the game spawns
              * the AI players itself on arena entry; only spawn them when it didn't. */
-            if (g_aiCtrlN < 4 - HUMANS_2V2) {
+            if (g_aiCtrlN < 4 - g_humans2v2) {
                 g_aiCtrlN = 0;
                 ((SpawnAI_t)(g_base + RVA_SPAWN_AI))(gm);
             } else {
@@ -687,7 +717,7 @@ static void __fastcall OnTick(void *gm)
             }
             if (state == 0 && !g_aiConfirmed && now - g_aiStateSince >= AI_CONFIRM_DELAY_MS) {
                 g_aiConfirmed = 1;
-                *(int *)(gs + GS_CONFIRMED) += 4 - HUMANS_2V2;
+                *(int *)(gs + GS_CONFIRMED) += 4 - g_humans2v2;
                 qlog("  WAITING_DATA confirmed for the AI players -> %d", *(int *)(gs + GS_CONFIRMED));
             }
             /* CHAR_SELECTION (2) ends when the confirmation count == 4 (checked with == in
@@ -698,7 +728,7 @@ static void __fastcall OnTick(void *gm)
             if ((state == 2 || state == 6) && !g_aiConfirmed) {
                 int c = *(int *)(gs + GS_CONFIRMED);
                 int late = now - g_aiStateSince > 40000;
-                if (c >= g_aiEntryCount + HUMANS_2V2 || late) {
+                if (c >= g_aiEntryCount + g_humans2v2 || late) {
                     g_aiConfirmed = 1;
                     *(int *)(gs + GS_CONFIRMED) = 4;
                     qlog("  %s: confirmations %d (entry %d) -> 4%s", state == 2 ? "CHAR_SELECTION" : "CURLING",
@@ -745,6 +775,21 @@ lobby_done:
         g_matchInfo = 0;
         qlog("custom match client: no quick match, waiting for its settings");
         return;
+    }
+    if (g_pendingRequiredPlayers >= 4) {
+        BYTE *world = ((GetWorld_t)(*(void ***)gm)[336 / 8])(gm);
+        BYTE *gs = world ? *(BYTE **)(world + 304) : NULL;
+        int players = gs ? *(int *)(gs + 568) : 0;
+        if (players != g_pendingLastPlayerCount) {
+            qlog("full 2v2 lobby: %d/4 human players", players);
+            g_pendingLastPlayerCount = players;
+        }
+        if (players < 4) { g_pendingFullSince = 0; return; }
+        if (!g_pendingFullSince) {
+            g_pendingFullSince = now;
+            g_pendingSince = now;
+            qlog("all four 2v2 players joined; preparing match");
+        }
     }
     int ready = g_matchInfo == 1 && now - g_matchInfoAt >= START_DELAY_MS
                 && now - g_pendingSince >= START_DELAY_MS;

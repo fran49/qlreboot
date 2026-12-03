@@ -19,7 +19,7 @@ $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 New-Item -ItemType Directory -Force (Join-Path $root 'launcher\bin') | Out-Null
 Push-Location (Join-Path $root 'launcher')
 & $csc /nologo /target:winexe /optimize+ /codepage:65001 /out:bin\QLLocal.exe /win32manifest:app.manifest `
-    /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll Backend.cs Game.cs MainForm.cs
+    /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll Backend.cs Game.cs LanDiscovery.cs MainForm.cs
 Pop-Location
 if ($LASTEXITCODE -ne 0) { throw 'launcher build failed' }
 Write-Host 'built launcher\bin\QLLocal.exe'

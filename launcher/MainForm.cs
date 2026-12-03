@@ -1,4 +1,4 @@
-﻿// The launcher window: language / map / rounds / bots, a Play button and a log of what it does.
+// The launcher window: language / map / rounds / bots, a Play button and a log of what it does.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -41,6 +41,8 @@ namespace QLLocal
         readonly ComboBox lang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 110 };
         readonly ComboBox mode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 235 };
         readonly TextBox hostIp = new TextBox { Width = 170 };
+        readonly ListBox rooms = new ListBox { Width = 440, Height = 58 };
+        readonly Button refreshRooms = new Button { Text = "Refresh rooms", Width = 110, Height = 26 };
         readonly TextBox customName = new TextBox { Width = 235 };
         readonly ComboBox map = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
         readonly ComboBox matchType = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
@@ -92,9 +94,11 @@ namespace QLLocal
             top.Controls.Add(customName, 1, 5);
             top.Controls.Add(hostIpLabel, 0, 6);
             top.Controls.Add(hostIp, 1, 6);
-            top.Controls.Add(hint, 1, 7);
+            top.Controls.Add(rooms, 1, 7);
+            top.Controls.Add(refreshRooms, 2, 7);
+            top.Controls.Add(hint, 1, 8);
             top.SetColumnSpan(hint, 3);
-            top.Controls.Add(gameLabel, 1, 8);
+            top.Controls.Add(gameLabel, 1, 9);
             top.SetColumnSpan(gameLabel, 3);
 
             var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 52, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(10, 6, 10, 6) };
@@ -106,6 +110,12 @@ namespace QLLocal
             Controls.Add(top);
 
             play.Click += OnPlay;
+            refreshRooms.Click += (s, e) => RefreshRooms();
+            rooms.SelectedIndexChanged += (s, e) =>
+            {
+                var selectedRoom = rooms.SelectedItem as LanRoom;
+                if (selectedRoom != null) { hostIp.Text = selectedRoom.Address; if (!loading) WriteSetting("lanHost", selectedRoom.Address); }
+            };
             mode.SelectedIndexChanged += (s, e) =>
             {
                 if (!loading && mode.SelectedIndex >= 0) WriteSetting("mode", mode.SelectedIndex.ToString());
@@ -126,6 +136,7 @@ namespace QLLocal
                 if (loading || matchType.SelectedIndex < 0) return;
                 WriteSetting("matchType", matchType.SelectedIndex.ToString());
                 SaveQueueMode();
+                OnSettingsChanged();
             };
             lang.SelectedIndexChanged += (s, e) =>
             {
@@ -163,6 +174,7 @@ namespace QLLocal
             modeLabel.Text = Lang.T("Play mode:", "Режим игры:");
             customNameLabel.Text = Lang.T("Player name:", "Имя игрока:");
             hostIpLabel.Text = Lang.T("Host IPv4 address:", "IPv4-адрес хоста:");
+            refreshRooms.Text = Lang.T("Refresh rooms", "Buscar salas");
             play.Text = Running ? Lang.T("Stop server", "Остановить сервер") : Lang.T("Play", "Играть");
             int sel = map.SelectedIndex;
             map.Items.Clear();
@@ -182,18 +194,41 @@ namespace QLLocal
             matchTypeLabel.Visible = matchType.Visible = selected == 1;
             bots.Visible = selected == 0;
             hostIpLabel.Visible = hostIp.Visible = joining;
+            rooms.Visible = refreshRooms.Visible = joining;
             customNameLabel.Visible = customName.Visible = true;
             hint.Text = selected == 1
                     ? Lang.T("This PC hosts the selected mode/map. Give your friend this PC's LAN IPv4; Join attempts a direct connection.",
                              "Este PC aloja el modo y mapa elegidos. Comparte su IPv4; «Unirse» intentará conexión directa.")
                 : joining
-                    ? Lang.T("Enter the host IPv4 and player name. The launcher will try opening the host directly; this may not bypass the Steam loading screen.",
-                             "Introduce la IPv4 del anfitrión y tu nombre. El launcher intentará abrir el host directamente; puede que no evite la pantalla de Steam.")
+                    ? Lang.T("Refresh rooms to find hosts on this LAN, select one, then press Play. You can also enter its IPv4 manually.",
+                             "Actualiza la lista para buscar anfitriones en esta LAN, selecciona uno y pulsa «Jugar». También puedes escribir su IPv4.")
                     : selected == 3
                         ? Lang.T("Diagnostic only: uses an isolated Unreal Null/IP profile and does not start Steam itself. The game or EAC may still require Steam.",
                                  "Solo diagnóstico: usa un perfil aislado Null/IP de Unreal y no inicia Steam por su cuenta. El juego o EAC aún podrían exigir Steam.")
                         : Lang.T("Press Play to start the local server and game. In-game: Play → casual 1v1 or 2v2.",
                                  "Pulsa «Jugar» para iniciar el servidor local y el juego. Dentro: Jugar → casual 1v1 o 2v2.");
+        }
+
+        void RefreshRooms()
+        {
+            refreshRooms.Enabled = false;
+            rooms.Items.Clear();
+            rooms.Items.Add(Lang.T("Searching this local network...", "Buscando en esta red local..."));
+            var scan = new Thread(() =>
+            {
+                List<LanRoom> found;
+                try { found = LanRoomScanner.Scan(1800); }
+                catch (Exception ex) { Log(Lang.T("Room search failed: ", "Falló la búsqueda de salas: ") + ex.Message); found = new List<LanRoom>(); }
+                if (IsDisposed) return;
+                BeginInvoke((Action)(() =>
+                {
+                    rooms.Items.Clear();
+                    foreach (var room in found) rooms.Items.Add(room);
+                    if (found.Count == 0) rooms.Items.Add(Lang.T("No rooms found on this LAN; enter the host IP below.", "No se encontraron salas en esta LAN; puedes escribir la IP abajo."));
+                    refreshRooms.Enabled = true;
+                }));
+            }) { IsBackground = true };
+            scan.Start();
         }
 
         // ---------------------------------------------------------------- log
@@ -323,12 +358,17 @@ namespace QLLocal
         void SaveMatchIni()
         {
             string m = Maps[Math.Max(0, map.SelectedIndex)][2];
-            var lines = File.Exists(MatchIni) ? File.ReadAllLines(MatchIni) : new[] { "[match]", "map=random", "points=1", "loop=0", "clones=0" };
-            for (int i = 0; i < lines.Length; i++)
+            string fullTwoVTwo = mode.SelectedIndex == 1 && matchType.SelectedIndex == 1 ? "1" : "0";
+            var lines = File.Exists(MatchIni) ? new List<string>(File.ReadAllLines(MatchIni)) :
+                new List<string>(new[] { "[match]", "map=random", "points=1", "loop=0", "clones=0", "wait_for_full_2v2=0" });
+            bool hasWaitSetting = false;
+            for (int i = 0; i < lines.Count; i++)
             {
                 if (lines[i].TrimStart().StartsWith("map=")) lines[i] = "map=" + m;
                 else if (lines[i].TrimStart().StartsWith("points=")) lines[i] = "points=" + points.Value;
+                else if (lines[i].TrimStart().StartsWith("wait_for_full_2v2=")) { lines[i] = "wait_for_full_2v2=" + fullTwoVTwo; hasWaitSetting = true; }
             }
+            if (!hasWaitSetting) lines.Add("wait_for_full_2v2=" + fullTwoVTwo);
             File.WriteAllLines(MatchIni, lines);
         }
 
@@ -394,7 +434,7 @@ namespace QLLocal
             }
             cancel = false;
             bots.Enabled = false;
-            mode.Enabled = hostIp.Enabled = customName.Enabled = false;
+            mode.Enabled = hostIp.Enabled = customName.Enabled = refreshRooms.Enabled = rooms.Enabled = false;
             worker = new Thread(() => Run(withBots, hostLan, joinLan, noSteamProbe, targetHost, displayName, queueMode)) { IsBackground = true };
             worker.Start();
             play.Text = Lang.T("Stop server", "Остановить сервер");
@@ -403,6 +443,7 @@ namespace QLLocal
         void Run(bool withBots, bool hostLan, bool joinLan, bool noSteamProbe, string targetHost, string displayName, string queueMode)
         {
             bool startedHost = false;
+            LanRoomHost roomHost = null;
             try
             {
                 if (!noSteamProbe && !hostLan && !joinLan && !Game.SteamRunning())
@@ -467,6 +508,11 @@ namespace QLLocal
                 if (host == null)
                     throw new Exception(Lang.T("the server failed to start 3 times in a row. Logs: ", "сервер не запустился 3 раза подряд. Логи: ") + game.HostUserDir);
                 Log(Lang.T("Server ready.", "Сервер готов."));
+                if (hostLan)
+                {
+                    try { roomHost = new LanRoomHost(root); Log(Lang.T("LAN room discovery is active on UDP 27999.", "Обнаружение LAN-комнат включено на UDP 27999.")); }
+                    catch (Exception ex) { Log(Lang.T("Room discovery could not start: ", "Не удалось запустить поиск комнат: ") + ex.Message); }
+                }
                 if (!hostLan && !Game.ClientRunning())
                 {
                     Log(Lang.T("Starting the game...", "Запускаю игру..."));
@@ -494,6 +540,7 @@ namespace QLLocal
             }
             finally
             {
+                if (roomHost != null) roomHost.Dispose();
                 if (startedHost) Game.KillHosts();
                 Log(joinLan || noSteamProbe ? Lang.T("Client stopped.", "Клиент остановлен.") : Lang.T("Server stopped.", "Сервер остановлен."));
                 if (!IsDisposed)
@@ -502,7 +549,7 @@ namespace QLLocal
                         play.Text = Lang.T("Play", "Играть");
                         play.Enabled = true;
                         bots.Enabled = true;
-                        mode.Enabled = hostIp.Enabled = customName.Enabled = true;
+                        mode.Enabled = hostIp.Enabled = customName.Enabled = refreshRooms.Enabled = rooms.Enabled = true;
                         UpdateModeUi();
                     }));
             }
