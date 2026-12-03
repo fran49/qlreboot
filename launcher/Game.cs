@@ -269,7 +269,7 @@ namespace QLLocal
         }
 
         // ---------------------------------------------------------------- client
-        public void StartClient(int backendPort, bool nullSubsystem = false)
+        public void StartClient(int backendPort, bool nullSubsystem = false, string localUserName = null)
         {
             string userDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "QLLocalSteamlessTest");
             if (nullSubsystem)
@@ -278,6 +278,7 @@ namespace QLLocal
                 Directory.CreateDirectory(cfg);
                 File.WriteAllText(Path.Combine(cfg, "Engine.ini"),
                     "[OnlineSubsystem]\r\nDefaultPlatformService=Null\r\n\r\n" +
+                    "[OnlineSubsystemNull]\r\nbAutoLoginAtStartup=true\r\nbRequireLoginCredentials=true\r\nbOnlineRequiresSecondLogin=false\r\nbForceStableNullId=true\r\n\r\n" +
                     "[/Script/Engine.GameEngine]\r\n+NetDriverDefinitions=(DefName=\"GameNetDriver\",DriverClassName=\"OnlineSubsystemUtils.IpNetDriver\",DriverClassNameFallback=\"OnlineSubsystemUtils.IpNetDriver\")\r\n\r\n" +
                     "[OnlineSubsystemSteam]\r\nbEnabled=false\r\n",
                     Encoding.ASCII);
@@ -286,7 +287,9 @@ namespace QLLocal
             var psi = new ProcessStartInfo(Path.Combine(GameDir, "Launch_Game.exe"))
             {
                 Arguments = "-BackendURL=http://127.0.0.1:" + backendPort +
-                            (nullSubsystem ? " -UserDir=" + Quote(userDir + "\\") : ""),
+                            (nullSubsystem ? " -UserDir=" + Quote(userDir + "\\") +
+                                " -AUTH_LOGIN=" + Quote(string.IsNullOrWhiteSpace(localUserName) ? "QLPlayer" : localUserName.Trim()) +
+                                " -AUTH_PASSWORD=ql-local" : ""),
                 WorkingDirectory = GameDir,
                 UseShellExecute = false,
             };

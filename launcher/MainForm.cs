@@ -401,8 +401,9 @@ namespace QLLocal
                         Log(Lang.T("Starting isolated no-Steam diagnostic profile. The launcher will not start Steam; the game/EAC may still require it.",
                                    "Iniciando perfil de diagnóstico aislado sin Steam. El lanzador no inicia Steam; el juego/EAC aún podrían exigirlo."));
                     else
-                        Log(Lang.T("Joining host ", "Uniéndose al anfitrión ") + targetHost + ":7777...");
-                    if (!Game.ClientRunning()) game.StartClient(backend.Port, joinLan || noSteamProbe);
+                        Log(Lang.T("Join target set to ", "Destino de unión configurado: ") + targetHost + ":7777. " +
+                            Lang.T("This is not a connection confirmation.", "Esto no confirma que exista conexión."));
+                    if (!Game.ClientRunning()) game.StartClient(backend.Port, joinLan || noSteamProbe, displayName);
                     bool steamStartedByBootstrap = false;
                     for (int i = 0; i < 180 && !Game.ClientRunning() && !cancel; i++)
                     {
@@ -417,7 +418,7 @@ namespace QLLocal
                     if (nullIpAttempt && !steamStartedByBootstrap && Game.SteamRunning())
                         Log(Lang.T("Steam was started by the game/EAC bootstrap; this run is not a Steam-free result.",
                                    "El arranque del juego/EAC inició Steam; esta ejecución no cuenta como resultado sin Steam."));
-                    if (Game.ClientRunning()) Log(Lang.T("Game started. The matchmaking response points to the LAN host.", "Juego iniciado. El matchmaking apunta al anfitrión de la LAN."));
+                    if (Game.ClientRunning()) Log(Lang.T("Game started. In the game, press Play and choose casual 1v1/2v2 to request a match.", "El juego se inició. Dentro, pulsa «Jugar» y elige una partida casual 1v1/2v2 para buscar."));
                     else if (!cancel) Log(Lang.T("The game did not start within 3 minutes (check Steam and EasyAntiCheat).", "El juego no se inició en 3 minutos (revisa Steam y EasyAntiCheat)."));
                     while (Game.ClientRunning() && !cancel) Thread.Sleep(2000);
                     return;
